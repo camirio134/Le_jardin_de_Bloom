@@ -28,6 +28,13 @@ export default async function SettingsPage() {
           <span aria-hidden="true">→</span>
         </Card>
       </Link>
+
+      <Link href="/mentions-legales#sources" className="mt-4 block">
+        <Card padded className="flex items-center justify-between !py-3">
+          <span className="text-body text-cocoa">📚 Sources (plantes, photos et météo)</span>
+          <span aria-hidden="true">→</span>
+        </Card>
+      </Link>
     </div>
   );
 }
