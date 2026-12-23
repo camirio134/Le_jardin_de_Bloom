@@ -10,10 +10,10 @@
   pré-entraîné (Apache-2.0) ; seule la dernière couche est apprise. Le score est
   écrit dans `src/config/scanner-ia.json`, mesuré sur des photographes absents de
   l'apprentissage.
-- **Photos d'apprentissage** : iNaturalist, CC0 et CC BY. Les auteurs sont dans
+- **Photos d'apprentissage** : iNaturalist, CC0, CC BY et CC BY-SA. Les auteurs sont dans
   `public/scanner-ia/credits.txt`, lié depuis les mentions légales.
-- **Limite connue** : les photos d'apprentissage sont presque toutes prises en
-  extérieur ; le score sur des plantes en pot est inconnu.
+- **Limite connue** : elle nomme parfois à tort une plante ressemblante qu'elle n'a
+  pas apprise ; la personne choisit et confirme toujours elle-même.
 
 Les messages et conseils de Bloom (`src/lib/ai/bloom`) sont des phrases écrites
 d'avance, sans IA.

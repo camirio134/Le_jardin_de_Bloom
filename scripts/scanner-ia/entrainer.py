@@ -2,9 +2,11 @@
 
 Usage :
   pip install torch torchvision timm onnx onnxscript onnxruntime scikit-learn pillow numpy
-  python3 scripts/scanner-ia/entrainer.py <dossier Bloom_essai> <poids.pth>
+  python3 scripts/scanner-ia/entrainer.py <poids.pth> <dossier de photos> [autre dossier…]
 
-- Le dossier contient credits.csv et photos/<nom latin>/*.jpg, plus photos/autre/.
+- Chaque dossier contient credits.csv et photos/<nom latin>/*.jpg, plus photos/autre/.
+- Seules les plantes de src/config/scanner-ia.json sont apprises, ou celles de
+  PLANTES="Aloe vera,Monstera deliciosa". Les autres servent d'exemples d'« autre chose ».
 - Poids de départ : MobileNetV3 pré-entraîné (Apache-2.0),
   https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-tresnet/mobilenetv3_large_100_in21k_miil-d71cc17b.pth
 
@@ -16,7 +18,6 @@ import gzip
 import hashlib
 import json
 import os
-import shutil
 import sys
 
 import numpy as np
@@ -28,7 +29,7 @@ from PIL import Image, ImageOps
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedGroupKFold
 
-DATA, WEIGHTS = sys.argv[1], sys.argv[2]
+WEIGHTS, FOLDERS = sys.argv[1], sys.argv[2:]
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")
 OUT = os.environ.get("SORTIE", os.path.join(REPO, "public/scanner-ia"))
 CONFIG = os.environ.get("CONFIG", os.path.join(REPO, "src/config/scanner-ia.json"))
@@ -95,20 +96,40 @@ def halve(path):
     onnx.save(model, path)
 
 
-rows = list(csv.DictReader(open(f"{DATA}/credits.csv", encoding="utf-8-sig"), delimiter=";"))
+catalogue = {s["scientificName"]: s["id"] for s in json.load(gzip.open(f"{REPO}/prisma/data/species.json.gz"))}
+if os.environ.get("PLANTES"):
+    learned = set(os.environ["PLANTES"].split(","))
+else:
+    current = set(json.load(open(os.path.join(REPO, "src/config/scanner-ia.json")))["plantes"])
+    learned = {name for name, slug in catalogue.items() if slug in current}
+
+rows, seen = [], set()
+for folder in FOLDERS:
+    for row in csv.DictReader(open(f"{folder}/credits.csv", encoding="utf-8-sig"), delimiter=";"):
+        number = os.path.basename(row["fichier"])
+        if number not in seen:  # une même photo peut être dans deux dossiers
+            seen.add(number)
+            content = row["contenu"].replace(" (en pot)", "")
+            rows.append({**row, "chemin": f"{folder}/{row['fichier']}", "plante": content if content in learned else UNKNOWN,
+                         "contenu": content, "pot": "(en pot)" in row["contenu"]})
 excluded = set(filter(None, os.environ.get("EXCLURE", "").split(",")))  # fichiers réservés à un test
 backbone = timm.create_model("mobilenetv3_large_100", pretrained=False, num_classes=11221)
 backbone.load_state_dict(torch.load(WEIGHTS, weights_only=True))
 backbone.eval()
 with torch.inference_mode():
-    X = np.array([backbone.forward_head(backbone.forward_features(views(f"{DATA}/{r['fichier']}")), pre_logits=True).numpy()
+    X = np.array([backbone.forward_head(backbone.forward_features(views(r["chemin"])), pre_logits=True).numpy()
                   for r in rows])
-y = np.array([r["dossier"] for r in rows])
-authors = np.array([r["auteur"] for r in rows])
+y = np.array([r["plante"] for r in rows])
+content = np.array([r["contenu"] for r in rows])
+potted = np.array([r["pot"] for r in rows])
+authors = np.array([r["page"] if "non indiqué" in r["auteur"] else r["auteur"] for r in rows])
 
 proba = np.empty((len(y), len(set(y))))
 folds = list(StratifiedGroupKFold(5, shuffle=True, random_state=0).split(X, y, authors))
 for train, test in folds:
+    # Une espèce inconnue du test ne doit jamais avoir servi d'exemple : c'est le cas réel.
+    unseen = set(content[test][y[test] == UNKNOWN])
+    train = train[[y[i] != UNKNOWN or content[i] not in unseen for i in train]]
     proba[test] = predict(fit(X[train], y[train]), X[test])
 labels = np.array(sorted(set(y)))
 known, best = y != UNKNOWN, labels[proba.argmax(1)]
@@ -117,6 +138,7 @@ score = {
     "premiereReponseJuste": round(float((best[known] == y[known]).mean()), 3),
     "plantesConnuesNommees": round(float(named[known].mean()), 3),
     "dontJustes": round(float((best[known & named] == y[known & named]).mean()), 3),
+    "enPotPremiereReponseJuste": round(float((best[known & potted] == y[known & potted]).mean()), 3) if potted.any() else None,
     "autresPlantesNommeesATort": round(float(named[~known].mean()), 3),
 }
 print(score)
@@ -131,7 +153,6 @@ torch.onnx.export(Scanner(backbone, final).eval(), (torch.rand(2, 3, SIZE, SIZE)
                   output_names=["probabilites"], opset_version=17, dynamo=False)
 halve(target)
 
-catalogue = {s["scientificName"]: s["id"] for s in json.load(gzip.open(f"{REPO}/prisma/data/species.json.gz"))}
 json.dump({
     # Change à chaque entraînement : les téléphones rechargent alors le modèle.
     "version": hashlib.sha256(open(target, "rb").read()).hexdigest()[:12],
@@ -141,7 +162,10 @@ json.dump({
     "photos": int(keep.sum()),
     "score": score,
 }, open(CONFIG, "w"), indent=2)
-shutil.copy(f"{DATA}/credits.csv", f"{OUT}/credits.txt")
+with open(f"{OUT}/credits.txt", "w", encoding="utf-8") as credits:
+    credits.write("contenu ; auteur ; licence ; page\n")
+    for r in sorted(rows, key=lambda r: r["contenu"]):
+        credits.write(f"{r['contenu']} ; {r['auteur']} ; {r['licence']} ; {r['page']}\n")
 print(round(os.path.getsize(target) / 1e6, 1), "Mo")
 if os.environ.get("PLI"):  # liste des photos du premier pli, pour un essai dans un vrai navigateur
-    json.dump([[rows[i]["fichier"], rows[i]["dossier"]] for i in folds[0][1]], open(os.environ["PLI"], "w"))
+    json.dump([[rows[i]["chemin"], rows[i]["plante"]] for i in folds[0][1]], open(os.environ["PLI"], "w"))
