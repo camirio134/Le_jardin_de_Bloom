@@ -33,9 +33,9 @@ export async function LegalPage({
   );
 }
 
-export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
+export function LegalSection({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <section className="space-y-2">
+    <section id={id} className="space-y-2">
       <h2 className="font-heading text-h4 font-bold">{title}</h2>
       {children}
     </section>

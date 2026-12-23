@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { LEGAL } from "@/config/legal";
+import { PLANT_SOURCES } from "@/config/plant-sources";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = { title: "Mentions légales" };
@@ -34,17 +36,57 @@ export default function LegalNoticePage() {
           l&apos;expose pas à un animal en te fiant uniquement à ce site.
         </p>
       </LegalSection>
-      <LegalSection title="Sources des fiches plantes">
+      <LegalSection title="Fiabilité des fiches plantes">
         <p>
-          Noms et répartition :{" "}
-          <a href="https://doi.org/10.34885/nswv-8994" className="underline" rel="noreferrer" target="_blank">
-            World Checklist of Vascular Plants, Royal Botanic Gardens, Kew
-          </a>
-          , traduits et mis en forme. Les autres sources sont citées en bas de chaque fiche.
+          Une grande partie des données des fiches (lumière, arrosage, température, sol, engrais, calendrier…) est estimée : ces
+          valeurs sont calculées d&apos;après des plantes proches ou le type de plante. Elles servent de repère et peuvent être fausses
+          pour une plante précise. Les mois du calendrier sont donnés pour l&apos;hémisphère nord.
         </p>
         <p>
-          Les photos appartiennent à leurs auteurs et sont publiées sous licence Creative Commons ; l&apos;auteur et la licence
-          figurent sur la fiche de chaque plante.
+          La toxicité n&apos;est jamais estimée : elle vient des sources ci-dessous, ou la fiche indique « Non renseigné ». Aucun botaniste
+          ni toxicologue n&apos;a relu les fiches.
+        </p>
+      </LegalSection>
+      <LegalSection id="sources" title="Sources des fiches plantes">
+        <p>Les informations ont été reprises, traduites et mises en forme à partir de ces sources :</p>
+        {PLANT_SOURCES.map(({ topic, sources }) => (
+          <div key={topic} className="space-y-1">
+            <h3 className="font-semibold">{topic}</h3>
+            <ul className="list-disc space-y-1 pl-5 text-small">
+              {sources.map((source) => (
+                <li key={source.title}>
+                  {source.publisher},{" "}
+                  <a href={source.url} className="underline" rel="noreferrer" target="_blank">
+                    {source.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <p>
+          Les photos appartiennent à leurs auteurs et sont publiées sous licence Creative Commons :{" "}
+          <Link href="/credits-photos" className="underline">
+            voir les auteurs et les licences
+          </Link>
+          .
+        </p>
+      </LegalSection>
+      <LegalSection id="meteo" title="Source de la météo">
+        <p>
+          Données météo :{" "}
+          <a href="https://www.met.no/en" className="underline" rel="noreferrer" target="_blank">
+            MET Norway
+          </a>{" "}
+          et, en secours,{" "}
+          <a href="https://open-meteo.com/" className="underline" rel="noreferrer" target="_blank">
+            Open-Meteo.com
+          </a>
+          , sous licence{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" className="underline" rel="noreferrer" target="_blank">
+            CC BY 4.0
+          </a>
+          , résumées par jour et mises en forme.
         </p>
       </LegalSection>
     </LegalPage>

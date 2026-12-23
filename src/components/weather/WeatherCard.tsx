@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import type { WeatherContext } from "@/types";
 
@@ -74,13 +75,9 @@ export function WeatherCard({ weather }: WeatherCardProps) {
       </div>
       <p className="mt-3 text-right text-caption text-cocoa/70">
         {source ? (
-          <>
-            Source :{" "}
-            <a href={source.url} className="underline" rel="noreferrer" target="_blank">
-              {source.name}
-            </a>{" "}
-            (CC BY 4.0)
-          </>
+          <Link href="/mentions-legales#meteo" className="underline">
+            Source
+          </Link>
         ) : (
           "Météo simulée"
         )}

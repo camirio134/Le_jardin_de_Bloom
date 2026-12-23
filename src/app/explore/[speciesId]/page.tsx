@@ -7,9 +7,9 @@ import { getSpeciesById } from "@/server/queries/species";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { SpeciesSafety } from "@/components/explore/SpeciesSafety";
-import { Estimated, SpeciesSheet } from "@/components/explore/SpeciesSheet";
+import { SpeciesSheet } from "@/components/explore/SpeciesSheet";
 import { PLANT_CATEGORIES } from "@/constants/plant-categories";
-import type { CataloguePhoto, SpeciesDetails } from "@/types/species";
+import type { SpeciesDetails } from "@/types/species";
 
 const loadSpecies = cache(getSpeciesById);
 
@@ -38,8 +38,7 @@ export default async function SpeciesDetailPage({ params }: { params: Promise<{ 
             <Image src={PLANT_CATEGORIES[species.category].avatarUrl} alt="" fill className="object-contain p-6" priority />
           )}
         </div>
-        {mainPhoto && <PhotoCredit photo={mainPhoto} className="px-5 pt-2" />}
-        <div className="space-y-2 p-5 pt-3">
+        <div className="space-y-2 p-5">
           <h1 className="font-heading text-h2 text-cocoa">{commonName}</h1>
           <p className="text-small text-cocoa">
             <em>{scientificName}</em> · {species.family}
@@ -72,8 +71,8 @@ export default async function SpeciesDetailPage({ params }: { params: Promise<{ 
       <SpeciesSafety details={details} scientificName={scientificName} />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <InfoCard title="☀️ Lumière" text={species.light} estimated={details.lightEstimated} />
-        <InfoCard title="💧 Quand arroser" text={species.watering} estimated={details.wateringEstimated} />
+        <InfoCard title="☀️ Lumière" text={species.light} />
+        <InfoCard title="💧 Quand arroser" text={species.watering} />
       </div>
 
       <SpeciesSheet details={details} />
@@ -83,86 +82,43 @@ export default async function SpeciesDetailPage({ params }: { params: Promise<{ 
           <h2 className="font-heading text-h4 text-cocoa">📷 Autres photos</h2>
           <div className="grid gap-4 sm:grid-cols-3">
             {otherPhotos.map((photo) => (
-              <figure key={photo.url} className="space-y-1">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-button">
-                  <Image
-                    src={photo.url.replace("/large.", "/medium.")}
-                    alt={commonName}
-                    fill
-                    unoptimized
-                    referrerPolicy="no-referrer"
-                    className="object-cover"
-                  />
-                </div>
-                <PhotoCredit photo={photo} />
-              </figure>
+              <div key={photo.url} className="relative aspect-[4/3] overflow-hidden rounded-button">
+                <Image
+                  src={photo.url.replace("/large.", "/medium.")}
+                  alt={commonName}
+                  fill
+                  unoptimized
+                  referrerPolicy="no-referrer"
+                  className="object-cover"
+                />
+              </div>
             ))}
           </div>
         </Card>
       )}
 
-      <Card className="space-y-2 text-caption text-cocoa">
-        <p>
-          <strong>Fiabilité.</strong> « Estimé » : valeur calculée d&apos;après des plantes proches ou le type de plante, à vérifier.
-          Aucun botaniste ni toxicologue n&apos;a relu cette fiche.
-        </p>
-        {details.conservation && <p>{details.conservation}</p>}
-        {details.synonyms && (
-          <p>
-            Anciens noms latins : <em>{details.synonyms.join(", ")}</em>
-          </p>
-        )}
-        {details.sources && (
-          <p>
-            Sources :{" "}
-            {details.sources.map(([publisher, url], index) => (
-              <span key={url}>
-                {index > 0 && ", "}
-                <a href={url} className="underline" target="_blank" rel="noreferrer">
-                  {publisher}
-                </a>
-              </span>
-            ))}
-          </p>
-        )}
-      </Card>
-
-      <div className="text-center">
+      <div className="space-y-3 text-center">
         <Link href="/explore/compare" className="text-small font-semibold text-ivory underline">
           Comparer avec une autre espèce
         </Link>
+        {mainPhoto && (
+          // Lien exigé par les licences Creative Commons ; les auteurs sont sur la page de crédits.
+          <p className="text-caption text-ivory">
+            <Link href={`/credits-photos?plante=${species.id}`} className="underline">
+              © Photos
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );
 }
 
-function InfoCard({ title, text, estimated }: { title: string; text: string; estimated?: boolean }) {
+function InfoCard({ title, text }: { title: string; text: string }) {
   return (
     <Card>
       <h2 className="font-heading text-h4 text-cocoa">{title}</h2>
-      <p className="mt-1 text-small text-cocoa">
-        {text}
-        {estimated && <Estimated />}
-      </p>
+      <p className="mt-1 text-small text-cocoa">{text}</p>
     </Card>
-  );
-}
-
-/** Auteur et licence : obligatoires pour les photos Creative Commons. */
-function PhotoCredit({ photo, className }: { photo: CataloguePhoto; className?: string }) {
-  return (
-    <p className={`break-words text-caption text-cocoa ${className ?? ""}`}>
-      <a href={photo.page} className="underline" target="_blank" rel="noreferrer">
-        Photo
-      </a>{" "}
-      : {photo.author},{" "}
-      {photo.licenseUrl ? (
-        <a href={photo.licenseUrl} className="underline" target="_blank" rel="noreferrer">
-          {photo.license.toUpperCase()}
-        </a>
-      ) : (
-        photo.license.toUpperCase()
-      )}
-    </p>
   );
 }

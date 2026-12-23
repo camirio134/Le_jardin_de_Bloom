@@ -48,6 +48,24 @@ export async function findSpeciesByLatinName(latinName: string) {
   });
 }
 
+export const PHOTO_CREDITS_PAGE_SIZE = 50;
+
+/** Auteurs des photos, pour une plante ou page par page. */
+export async function getPhotoCredits({ speciesId, page }: { speciesId?: string; page: number }) {
+  const where: Prisma.PlantSpeciesWhereInput = { imageUrl: { not: null }, ...(speciesId && { id: speciesId }) };
+  const total = await prisma.plantSpecies.count({ where });
+  const totalPages = Math.max(1, Math.ceil(total / PHOTO_CREDITS_PAGE_SIZE));
+  const safePage = Math.min(Math.max(1, Math.floor(page) || 1), totalPages);
+  const items = await prisma.plantSpecies.findMany({
+    where,
+    select: { id: true, commonName: true, scientificName: true, details: true },
+    orderBy: [{ sortName: "asc" }, { scientificName: "asc" }],
+    skip: (safePage - 1) * PHOTO_CREDITS_PAGE_SIZE,
+    take: PHOTO_CREDITS_PAGE_SIZE,
+  });
+  return { items, page: safePage, totalPages };
+}
+
 function filtersToWhere(filters: SpeciesSearchInput): Prisma.PlantSpeciesWhereInput[] {
   const where: Prisma.PlantSpeciesWhereInput[] = [];
   if (filters.category) where.push({ categories: { has: filters.category } });

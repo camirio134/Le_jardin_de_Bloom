@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 
 const PUBLIC_PATHS = ["/login", "/register"];
 /** Textes légaux (RGPD, art. 12) et signalement : accessibles à tous, connecté ou non. */
-const OPEN_PATHS = ["/confidentialite", "/mentions-legales", "/signaler"];
+const OPEN_PATHS = ["/confidentialite", "/mentions-legales", "/credits-photos", "/signaler"];
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
