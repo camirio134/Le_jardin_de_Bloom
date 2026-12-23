@@ -139,7 +139,7 @@ export function Scanner({ existingPlants, knownSpecies }: ScannerProps) {
             <div>
               <h2 className="font-heading text-h3 text-cocoa">Montre ta plante à Bloom</h2>
               <p className="mt-1 text-small text-cocoa">
-                Bloom apprend encore : il reconnaît {knownSpecies.length} plantes d&apos;intérieur et tropicales pour l&apos;instant.
+                Bloom apprend encore : il reconnaît {knownSpecies.length} plantes pour l&apos;instant.
               </p>
             </div>
             <Button
@@ -152,7 +152,7 @@ export function Scanner({ existingPlants, knownSpecies }: ScannerProps) {
             </Button>
             <p className="text-caption text-cocoa">
               La photo est analysée dans ton appareil. Elle n&apos;est envoyée au site que si tu ajoutes la plante à ton jardin. Le
-              premier scan télécharge environ 14 Mo : préfère le Wi-Fi.
+              premier scan télécharge environ 18 Mo : préfère le Wi-Fi.
             </p>
           </Card>
           <Card>

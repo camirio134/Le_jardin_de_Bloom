@@ -12,7 +12,7 @@
   `src/config/scanner-ia.json` est mesuré sur des photographes et des plantes
   absents de l'apprentissage.
 - **Photos d'apprentissage** : iNaturalist, CC0, CC BY et CC BY-SA. Les auteurs sont dans
-  `public/scanner-ia/credits.txt`, lié depuis les mentions légales.
+  `public/scanner-ia/credits.csv.gz`, lié depuis les mentions légales.
 - **Limite connue** : elle nomme parfois à tort une plante ressemblante qu'elle n'a
   pas apprise ; la personne choisit et confirme toujours elle-même.
 

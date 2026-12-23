@@ -15,15 +15,18 @@ from reseau import Scanner, Tail, load_net
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")
 OUT, CONFIG = f"{REPO}/public/scanner-ia", f"{REPO}/src/config/scanner-ia.json"
 THRESHOLD, MIN_RECALL, MIN_PRECISION = 0.4, 0.8, 0.7
-# Très courante en appartement ; confondue surtout avec des cousines sauvages rares.
-ALWAYS = {"Chlorophytum comosum"}
+COMMON_WEIGHT, COMMON_RECALL, COMMON_PRECISION = 2.0, 0.6, 0.4
 
 rows = json.load(open("photos.json"))
 t = np.load("test.npz")
 proba, names, y, unknown, held_out = t["proba"], t["noms"], t["y"], t["inconnue"], t["garde"]
 plants = len(names) - 2
-order = np.argsort(-proba, 1)
-best, sure = order[:, 0], proba.max(1) >= THRESHOLD
+listed = {line.strip() for line in open(f"{os.path.dirname(os.path.abspath(__file__))}/courantes.txt", encoding="utf-8")}
+common = np.isin(names, sorted(listed))
+proba = proba * np.where(common, COMMON_WEIGHT, 1.0)
+proba /= proba.sum(1, keepdims=True)
+best, sure = proba.argmax(1), proba.max(1) >= THRESHOLD
+in_three = (np.argpartition(-proba, 3, 1)[:, :3] == y[:, None]).any(1)
 known = held_out & ~unknown & (y < plants)
 objects = held_out & (y == plants + 1)
 subject = np.array([rows[i]["sujet"] for i in t["ligne"]])
@@ -32,12 +35,15 @@ strangers = unknown & (subject != "OBJET")
 
 def reliable(part):
     """Plantes retrouvées dans les 3 premières réponses, et rarement nommées à la place d'une autre."""
-    ok = np.zeros(len(names), bool)
-    for c in range(plants):
-        shown = part & known & (y == c)
-        named = part & (known | strangers) & (best == c) & sure
-        ok[c] = (shown.sum() >= 3 and named.sum() >= 2 and (order[shown, :3] == c).any(1).mean() >= MIN_RECALL
-                 and (y[named] == c).mean() >= MIN_PRECISION) or names[c] in ALWAYS
+    size = len(names)
+    mine, named = part & known, part & (known | strangers) & sure
+    shown = np.bincount(y[mine], minlength=size)
+    answered = np.bincount(best[named], minlength=size)
+    recall = np.bincount(y[mine & in_three], minlength=size) / shown.clip(1)
+    precision = np.bincount(best[named & (best == y)], minlength=size) / answered.clip(1)
+    strict = (recall >= MIN_RECALL) & (precision >= MIN_PRECISION) & (answered >= 2)
+    ok = (strict | (common & (recall >= COMMON_RECALL) & (precision >= COMMON_PRECISION))) & (shown >= 3)
+    ok[plants:] = False
     return ok
 
 
@@ -49,7 +55,7 @@ for _ in range(20):
     answer = sure & ok[best]
     mine = ~half & known & ok[y]
     results.append([
-        answer[mine].mean(), (best == y)[mine & answer].mean(), (order[:, :3] == y[:, None]).any(1)[mine & answer].mean(),
+        answer[mine].mean(), (best == y)[mine & answer].mean(), in_three[mine & answer].mean(),
         answer[~half & strangers].mean(), answer[~half & objects].mean()])
 score = dict(zip(["connuesNommees", "dontJustes", "dontDansLesTrois", "inconnuesNommeesATort", "objetsNommesATort"],
                  (round(float(v), 3) for v in np.mean(results, 0))))
@@ -60,6 +66,8 @@ saved = torch.load("modele.pt", weights_only=True)
 assert list(names) == saved["noms"]
 tail = Tail(load_net(sys.argv[1]), len(names))
 tail.load_state_dict(saved["poids"])
+with torch.no_grad():
+    tail.fc.bias += torch.tensor(np.where(common, np.log(COMMON_WEIGHT), 0.0), dtype=torch.float32)
 os.makedirs(OUT, exist_ok=True)
 target = f"{OUT}/modele.onnx"
 torch.onnx.export(Scanner(load_net(sys.argv[1]), tail).eval(), (torch.rand(1, 3, 224, 224),), target, input_names=["photo"],
@@ -91,8 +99,8 @@ json.dump({
     # Seules celles-ci peuvent arriver en tête ; les autres servent à éviter les confusions.
     "fiables": [catalogue[n] for n in names[chosen]],
 }, open(CONFIG, "w"), indent=1)
-with open(f"{OUT}/credits.txt", "w", encoding="utf-8") as credits:
-    credits.write("sujet ; auteur ; licence ; page\n")
+with gzip.open(f"{OUT}/credits.csv.gz", "wt", encoding="utf-8") as credits:
+    credits.write("sujet;auteur;licence;page\n")
     for r in sorted(rows, key=lambda r: r["sujet"]):
-        credits.write(f"{r['sujet']} ; {r['auteur']} ; {r['licence']} ; {r['page']}\n")
+        credits.write(";".join(r[k].replace(";", ",") for k in ("sujet", "auteur", "licence", "page")) + "\n")
 print(round(os.path.getsize(target) / 1e6, 1), "Mo")

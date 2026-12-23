@@ -18,6 +18,7 @@ colonne `contenu`.
 
 - Une plante est apprise à partir de 50 photos. Les autres servent d'exemples de
   plantes inconnues.
+- `courantes.txt` liste les plantes dont le score est doublé.
 - Un sixième des photographes et la moitié des plantes rares ne servent qu'au test.
 - `3_exporter.py` ne laisse proposer que les plantes assez fiables au test et
   écrit le score dans `src/config/scanner-ia.json`. Ce score est mesuré en

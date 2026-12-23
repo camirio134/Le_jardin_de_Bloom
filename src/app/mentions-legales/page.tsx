@@ -75,8 +75,8 @@ export default function LegalNoticePage() {
       <LegalSection title="IA du Scanner">
         <p>
           L&apos;IA a appris à partir de photos iNaturalist sous licences CC0, CC BY et CC BY-SA :{" "}
-          <a href="/scanner-ia/credits.txt" className="underline" target="_blank">
-            liste des auteurs
+          <a href="/scanner-ia/credits.csv.gz" className="underline" download>
+            télécharger la liste des auteurs
           </a>
           . Elle s&apos;appuie sur le modèle MobileNetV3 (licence Apache 2.0) et le moteur ONNX Runtime (licence MIT).
         </p>

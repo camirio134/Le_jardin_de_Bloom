@@ -40,6 +40,6 @@ describe("Scanner", () => {
     expect(KNOWN_SPECIES_IDS.filter((id) => !plants.includes(id))).toEqual([]);
     const engine = JSON.parse(read("node_modules/onnxruntime-web/package.json").toString("utf8")).version;
     expect(read("src/lib/scanner/recognize.ts").toString("utf8")).toContain(`ENGINE_VERSION = "${engine}"`);
-    expect(existsSync(path.join(root, "public/scanner-ia/credits.txt"))).toBe(true);
+    expect(existsSync(path.join(root, "public/scanner-ia/credits.csv.gz"))).toBe(true);
   });
 });
