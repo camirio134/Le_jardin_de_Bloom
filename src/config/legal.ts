@@ -6,7 +6,7 @@ export const LEGAL = {
   /** Personne responsable des données (article 13 du RGPD). */
   controllerName: "À COMPLÉTER",
   /** Adresse à laquelle les utilisateurs exercent leurs droits. */
-  contactEmail: "À COMPLÉTER",
+  contactEmail: "bardocamillerio@gmail.com",
   lastUpdated: "23 décembre 2026",
   /** Âge à partir duquel un mineur consent seul en France (loi Informatique et Libertés, art. 45). */
   minimumAge: 15,
