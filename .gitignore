@@ -38,3 +38,6 @@ next-env.d.ts
 
 # moteur du Scanner, copié depuis node_modules au build
 /public/scanner-ia/moteur
+
+# python
+__pycache__/
