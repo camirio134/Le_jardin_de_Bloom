@@ -10,6 +10,7 @@ Responsable et contact : `src/config/legal.ts`. Les textes publics sont dans
 | Compte et connexion | prénom, email, empreinte du mot de passe | contrat | Vercel, Neon | vie du compte |
 | Suivi du jardin | plantes, notes, soins, rappels, badges, messages à Bloom | contrat | Vercel, Neon | vie du compte |
 | Profil | ville (facultative), lieu, nombre de plantes, animaux | contrat | Vercel, Neon, MET Norway ou Open-Meteo (ville seule) | vie du compte |
+| Photos de plantes | photos sans métadonnées | contrat | Vercel, Neon | vie du compte |
 | Photo de profil (facultative) | image réduite, sans métadonnées | contrat | Vercel, Neon | jusqu'au retrait |
 | Photos des fiches plantes | adresse IP | intérêt légitime | iNaturalist (AWS), Wikimedia | selon ces services |
 | Signalement d'un problème | email envoyé par la personne | intérêt légitime | messagerie du responsable | le temps du traitement |
@@ -29,9 +30,7 @@ Responsable et contact : `src/config/legal.ts`. Les textes publics sont dans
 - Aucune suppression automatique des comptes inactifs.
 - Pas de limite sur le nombre d'essais de connexion.
 
-## Avant d'activer un service d'IA réel
+## IA du Scanner
 
-Le nom du destinataire s'affiche seul (`src/config/ai-disclosure.ts`). Vérifier
-avant les conditions du fournisseur : certaines offres gratuites réutilisent les
-contenus envoyés ou excluent les utilisateurs de l'Espace économique européen.
-- Scanner : la photo est analysée dans le navigateur ; elle n'est envoyée que si la plante est ajoutée au jardin.
+La photo est analysée dans le navigateur, sans service extérieur. Elle n'est
+envoyée au site que si la personne ajoute la plante à son jardin.
