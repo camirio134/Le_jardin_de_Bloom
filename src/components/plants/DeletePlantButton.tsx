@@ -33,8 +33,7 @@ export function DeletePlantButton({ plantId, plantName }: { plantId: string; pla
       </Button>
       <Modal open={open} onClose={() => setOpen(false)} title="Supprimer cette plante ?">
         <p className="text-small text-cocoa/70">
-          {plantName} sera retirée de ton jardin. Cette action peut être annulée en nous contactant, mais elle
-          disparaîtra de ta liste immédiatement.
+          {plantName}, ses photos et son historique seront définitivement supprimés. Cette action est irréversible.
         </p>
         <div className="mt-4 flex gap-3">
           <Button variant="tertiary" onClick={() => setOpen(false)}>

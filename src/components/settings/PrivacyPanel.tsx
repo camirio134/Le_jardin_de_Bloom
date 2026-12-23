@@ -1,38 +1,29 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { Chip } from "@/components/ui/Chip";
 import { useToast } from "@/components/ui/Toast";
 import {
   exportUserDataAction,
   deleteAllPhotosAction,
   deleteHistoryAction,
   deleteAccountAction,
+  withdrawSharedPhotosAction,
 } from "@/server/actions/privacy-actions";
-import { updateConsentAction } from "@/server/actions/settings-actions";
 
-export interface PrivacyPanelProps {
-  consentLocation: boolean;
-  consentNotifications: boolean;
-}
-
-export function PrivacyPanel({ consentLocation, consentNotifications }: PrivacyPanelProps) {
+export function PrivacyPanel() {
   const { showToast } = useToast();
   const [pending, startTransition] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [location, setLocation] = useState(consentLocation);
-  const [notifications, setNotifications] = useState(consentNotifications);
 
-  function toggleConsent(key: "consentLocation" | "consentNotifications") {
-    const nextLocation = key === "consentLocation" ? !location : location;
-    const nextNotifications = key === "consentNotifications" ? !notifications : notifications;
-    setLocation(nextLocation);
-    setNotifications(nextNotifications);
+  function handleWithdrawShared() {
     startTransition(async () => {
-      await updateConsentAction({ consentLocation: nextLocation, consentNotifications: nextNotifications });
+      const result = await withdrawSharedPhotosAction();
+      if (!result.success) showToast(result.error ?? "Erreur", "error");
+      else showToast(result.count ? "Tes photos ne sont plus visibles dans Explorer" : "Aucune photo partagée à retirer", "info");
     });
   }
 
@@ -67,28 +58,35 @@ export function PrivacyPanel({ consentLocation, consentNotifications }: PrivacyP
 
   function handleDeleteAccount() {
     startTransition(async () => {
-      await deleteAccountAction();
+      const result = await deleteAccountAction();
+      // En cas de succès, le serveur redirige : on n'arrive ici qu'en cas d'échec.
+      if (result && !result.success) {
+        setConfirmDelete(false);
+        showToast(result.error ?? "Erreur", "error");
+      }
     });
   }
 
   return (
     <div className="space-y-4">
       <Card className="space-y-3">
-        <h2 className="font-heading text-h4 text-cocoa">Consentements</h2>
-        <div className="flex flex-wrap gap-2">
-          <Chip selected={location} icon="📍" onClick={() => toggleConsent("consentLocation")}>
-            Localisation (pour la météo)
-          </Chip>
-          <Chip selected={notifications} icon="🔔" onClick={() => toggleConsent("consentNotifications")}>
-            Notifications
-          </Chip>
-        </div>
+        <h2 className="font-heading text-h4 text-cocoa">Photo partagée dans Explorer</h2>
+        <p className="text-small text-cocoa/70">
+          Si tu as accepté qu&apos;une photo illustre une espèce, tu peux revenir sur ce choix. La photo reste dans ton jardin.
+        </p>
+        <Button variant="secondary" onClick={handleWithdrawShared} disabled={pending}>
+          Retirer mes photos d&apos;Explorer
+        </Button>
       </Card>
 
       <Card className="space-y-3">
         <h2 className="font-heading text-h4 text-cocoa">Tes données</h2>
         <p className="text-small text-cocoa/70">
-          Tes photos sont privées par défaut et ne sont jamais exposées publiquement.
+          Récupère une copie de tout ce que le site sait sur toi. Pour modifier ton prénom ou effacer ta ville, passe par{" "}
+          <Link href="/settings" className="underline">
+            les paramètres
+          </Link>
+          .
         </p>
         <Button variant="secondary" onClick={handleExport} disabled={pending}>
           📤 Exporter mes données
@@ -105,6 +103,10 @@ export function PrivacyPanel({ consentLocation, consentNotifications }: PrivacyP
             Supprimer mon historique
           </Button>
         </div>
+        <p className="text-caption text-cocoa/70">
+          L&apos;historique comprend les soins, les analyses et les messages échangés avec Bloom. Ces suppressions sont
+          définitives.
+        </p>
       </Card>
 
       <Card className="space-y-3">

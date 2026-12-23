@@ -34,6 +34,9 @@ export class VercelBlobStorageProvider implements StorageProvider {
       access: "public",
       contentType: mimeType,
       addRandomSuffix: false,
+      // Par défaut 1 mois : une photo supprimée resterait lisible dans les
+      // caches. Une heure suffit et respecte le droit à l'effacement.
+      cacheControlMaxAge: 60 * 60,
     });
     return { key: blob.url };
   }
@@ -47,10 +50,8 @@ export class VercelBlobStorageProvider implements StorageProvider {
 
   async delete(key: string): Promise<void> {
     if (key.startsWith("demo:")) return;
-    try {
-      await del(key);
-    } catch {
-      // fichier déjà absent — pas bloquant pour une suppression utilisateur
-    }
+    // del() ne lève pas d'erreur si le fichier est déjà absent. Une vraie panne
+    // doit remonter : sinon on annoncerait effacée une photo encore en ligne.
+    await del(key);
   }
 }

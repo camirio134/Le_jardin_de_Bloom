@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { BloomCharacter } from "@/components/bloom/BloomCharacter";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { SITE_CONFIG } from "@/config/site";
 import type { BloomEmotion } from "@/types";
 
@@ -33,6 +34,7 @@ export function AuthShell({ title, subtitle, children, footer, bloomEmotion = "h
         </div>
 
         {footer && <div className="text-center text-small text-ivory/90">{footer}</div>}
+        <LegalLinks className="text-ivory" />
       </div>
     </div>
   );

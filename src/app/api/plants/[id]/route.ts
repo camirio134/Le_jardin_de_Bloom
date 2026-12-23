@@ -3,6 +3,7 @@ import { requireUserId } from "@/lib/auth/session";
 import { getPlantById } from "@/server/queries/plants";
 import { updatePlantSchema } from "@/lib/validation/plant";
 import { prisma } from "@/lib/db/prisma";
+import { erasePlant } from "@/server/services/erasure-service";
 import { toFriendlyMessage } from "@/lib/errors";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -41,10 +42,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
   try {
     const { id } = await params;
     const userId = await requireUserId();
-    const existing = await prisma.plant.findFirst({ where: { id, userId, deletedAt: null } });
-    if (!existing) return NextResponse.json({ error: "Plante introuvable" }, { status: 404 });
-
-    await prisma.plant.update({ where: { id }, data: { deletedAt: new Date() } });
+    if (!(await erasePlant(userId, id))) return NextResponse.json({ error: "Plante introuvable" }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ error: toFriendlyMessage(error) }, { status: 500 });

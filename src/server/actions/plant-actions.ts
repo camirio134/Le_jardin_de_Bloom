@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db/prisma";
 import { requireUserId } from "@/lib/auth/session";
+import { toFriendlyMessage } from "@/lib/errors";
+import { erasePlant } from "@/server/services/erasure-service";
 import { createPlantSchema, createCareActionSchema, type CreatePlantInput, type CreateCareActionInput } from "@/lib/validation/plant";
 import { plantLocationSchema, type PlantLocationInput } from "@/lib/validation/environment";
 
@@ -153,21 +155,15 @@ export async function addCareActionAction(plantId: string, input: CreateCareActi
 
 export async function deletePlantAction(plantId: string): Promise<ActionResult> {
   const userId = await requireUserId();
-  const plant = await prisma.plant.findFirst({ where: { id: plantId, userId, deletedAt: null } });
-  if (!plant) {
-    return { success: false, error: "Plante introuvable" };
+  try {
+    if (!(await erasePlant(userId, plantId))) return { success: false, error: "Plante introuvable" };
+  } catch (error) {
+    return { success: false, error: toFriendlyMessage(error) };
   }
-
-  await prisma.$transaction([
-    prisma.plant.update({ where: { id: plantId }, data: { deletedAt: new Date() } }),
-    // La suppression est un soft delete (deletedAt) : la cascade SQL onDelete
-    // ne se déclenche pas, donc les éléments du jardin liés à cette plante
-    // doivent être retirés explicitement pour ne pas y rester "orphelins".
-    prisma.gardenItem.deleteMany({ where: { plantId } }),
-  ]);
 
   revalidatePath("/plants");
   revalidatePath("/garden");
+  revalidatePath("/explore");
   revalidatePath("/");
   return { success: true };
 }

@@ -88,7 +88,7 @@ export default function OnboardingPage() {
 
         <Card className="space-y-5">
           {step === 0 && (
-            <StepShell emotion="focused" title="Où vis-tu ?" subtitle="Ça nous aide à te donner la bonne météo.">
+            <StepShell emotion="focused" title="Où vis-tu ?" subtitle="Facultatif : ça nous aide à te donner la bonne météo.">
               <CityAutocomplete
                 value={draft.city ?? ""}
                 onChange={(city) => setDraft((p) => ({ ...p, city }))}
@@ -150,8 +150,8 @@ export default function OnboardingPage() {
               </Button>
             )}
             {step < totalSteps - 1 ? (
-              <Button className="flex-1" onClick={() => setStep((s) => s + 1)} disabled={step === 0 && !draft.city}>
-                Continuer
+              <Button className="flex-1" onClick={() => setStep((s) => s + 1)}>
+                {step === 0 && !draft.city ? "Passer cette étape" : "Continuer"}
               </Button>
             ) : (
               <Button className="flex-1" onClick={handleFinish} disabled={submitting}>

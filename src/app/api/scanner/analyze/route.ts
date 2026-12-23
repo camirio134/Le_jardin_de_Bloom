@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUserId } from "@/lib/auth/session";
 import { getVisionProvider } from "@/lib/ai";
 import { bloomService } from "@/server/services/bloom-service";
+import { sanitizeImage } from "@/lib/images/sanitize-image";
 import { validateImageFile } from "@/lib/validation/upload";
 import { toFriendlyMessage } from "@/lib/errors";
 
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: validation.error }, { status: 400 });
     }
 
-    const imageBase64 = Buffer.from(await file.arrayBuffer()).toString("base64");
+    const imageBase64 = (await sanitizeImage(Buffer.from(await file.arrayBuffer()), file.type)).toString("base64");
     const health = await getVisionProvider().analyzePlantHealth({ imageBase64, mimeType: file.type });
 
     const needsQuestions = health.confidence < 0.65;

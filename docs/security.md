@@ -21,8 +21,10 @@ validation, y compris les `searchParams`.
 
 - Formats acceptés : JPEG, PNG, WEBP. Vérification MIME **et** extension.
 - Taille limite appliquée côté serveur (`MAX_UPLOAD_SIZE_BYTES`).
-- Stockage privé par défaut (`StorageProvider.getSignedUrl`), jamais d'URL
-  publique permanente pour une photo utilisateur.
+- Photos ré-encodées sans métadonnées (GPS compris) par
+  `src/lib/images/sanitize-image.ts` avant stockage ou analyse.
+- Avec `vercel-blob`, l'URL est publique mais impossible à deviner : toute
+  personne qui la possède peut voir la photo.
 
 ## Secrets
 
@@ -47,16 +49,12 @@ Cookies de session `httpOnly`, `secure` en production, `sameSite: lax`
 
 ## RGPD / vie privée
 
-`/settings/privacy` permet : consultation des données, export JSON,
-suppression des photos, suppression de l'historique, suppression du compte
-(transaction qui efface toutes les données liées), gestion des consentements
-(localisation, notifications). Localisation GPS jamais stockée en continu —
-seule la ville déclarée à l'onboarding est conservée pour la météo.
+Voir `docs/rgpd.md` (registre des traitements et points restants).
 
 ## Ce qui reste à durcir en production réelle (hors mock)
 
 - Rate limiting sur les Route Handlers publics (`scanner/*`, `auth/*`) —
   interface prévue dans `src/lib/rate-limit.ts`, backend (Upstash/Redis) à
   brancher.
-- Scan antivirus / re-encodage des images uploadées avant stockage définitif.
+- Scan antivirus des images uploadées avant stockage définitif.
 - Rotation des URLs signées et audit log des accès aux photos.

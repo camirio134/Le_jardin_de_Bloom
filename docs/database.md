@@ -1,9 +1,9 @@
 # Base de données — Le Jardin de Bloom
 
 PostgreSQL + Prisma. Identifiants `cuid()`. Timestamps `createdAt`/`updatedAt`
-sur toutes les tables. Soft delete (`deletedAt`) sur `Plant` et `User` (les
-photos et historiques restent en cascade uniquement quand la suppression est
-définitive et explicitement demandée, cf. `/settings/privacy`).
+sur toutes les tables. Les suppressions demandées par l'utilisateur sont définitives (voir
+`docs/rgpd.md`) ; les colonnes `deletedAt` de `Plant` et `User` ne sont plus
+renseignées, les requêtes continuent de les filtrer.
 
 ## Modèles
 

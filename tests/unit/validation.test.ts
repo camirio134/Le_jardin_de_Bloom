@@ -15,8 +15,14 @@ describe("Validation Zod", () => {
   });
 
   it("rejette un mot de passe trop court à l'inscription", () => {
-    const result = registerSchema.safeParse({ name: "Alex", email: "alex@test.fr", password: "1234" });
+    const result = registerSchema.safeParse({ name: "Alex", email: "alex@test.fr", password: "1234", ageConfirmed: "on" });
     expect(result.success).toBe(false);
+  });
+
+  it("exige la confirmation d'âge à l'inscription", () => {
+    const account = { name: "Alex", email: "alex@test.fr", password: "Jardin-Fleuri-42" };
+    expect(registerSchema.safeParse({ ...account, ageConfirmed: null }).success).toBe(false);
+    expect(registerSchema.safeParse({ ...account, ageConfirmed: "on" }).success).toBe(true);
   });
 
   it("valide un message Bloom bien formé", () => {

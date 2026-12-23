@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUserId } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { getStorageProvider } from "@/lib/storage";
+import { sanitizeImage } from "@/lib/images/sanitize-image";
 import { validateImageFile } from "@/lib/validation/upload";
 import { toFriendlyMessage } from "@/lib/errors";
 import { revalidatePath } from "next/cache";
@@ -26,7 +27,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: validation.error }, { status: 400 });
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const buffer = await sanitizeImage(Buffer.from(await file.arrayBuffer()), file.type);
     const storage = getStorageProvider();
     const { key } = await storage.upload({ buffer, fileName: file.name, mimeType: file.type, ownerId: userId });
 

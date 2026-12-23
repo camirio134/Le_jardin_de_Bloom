@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BloomCharacter } from "@/components/bloom/BloomCharacter";
 import { Button } from "@/components/ui/Button";
@@ -29,9 +30,11 @@ interface AnalyzeResponse {
 export interface ScannerProps {
   existingPlants: Array<{ id: string; name: string }>;
   speciesLookup: Record<string, string | undefined>; // scientificName -> speciesId
+  /** Service externe qui reçoit la photo ; null quand l'analyse est simulée. */
+  aiRecipient: string | null;
 }
 
-export function Scanner({ existingPlants, speciesLookup }: ScannerProps) {
+export function Scanner({ existingPlants, speciesLookup, aiRecipient }: ScannerProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -161,6 +164,15 @@ export function Scanner({ existingPlants, speciesLookup }: ScannerProps) {
             onChange={(e) => e.target.files?.[0] && handleFileSelected(e.target.files[0])}
           />
           <Button onClick={() => inputRef.current?.click()}>📷 Prendre ou choisir une photo</Button>
+          <p className="text-caption text-cocoa/70">
+            {aiRecipient
+              ? `Ta photo est envoyée à ${aiRecipient} pour être analysée, sans ton nom ni sa position GPS.`
+              : "Mode démonstration : l'analyse est simulée et ta photo n'est envoyée à aucun service extérieur."}{" "}
+            Évite d&apos;y faire apparaître des personnes.{" "}
+            <Link href="/confidentialite" className="underline">
+              En savoir plus
+            </Link>
+          </p>
         </Card>
       )}
 
@@ -246,7 +258,8 @@ export function Scanner({ existingPlants, speciesLookup }: ScannerProps) {
               />
               <span>
                 J&apos;accepte que cette photo serve d&apos;illustration publique pour cette espèce dans Explorer, visible par
-                tous les utilisateurs (uniquement si cette espèce n&apos;a pas encore de photo).
+                tous les utilisateurs (uniquement si cette espèce n&apos;a pas encore de photo). Je peux changer d&apos;avis
+                à tout moment dans « Confidentialité &amp; données ».
               </span>
             </label>
             <div className="flex gap-3">

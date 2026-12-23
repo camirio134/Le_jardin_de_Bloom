@@ -22,7 +22,7 @@ export async function completeOnboardingAction(input: OnboardingInput): Promise<
     await tx.user.update({
       where: { id: userId },
       data: {
-        city: parsed.data.city,
+        city: parsed.data.city || null,
         plantLocationType: parsed.data.plantLocationType,
         pets: parsed.data.pets,
         plantCountRange: parsed.data.plantCountRange,

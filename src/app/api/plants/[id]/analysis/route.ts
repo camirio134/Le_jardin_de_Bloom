@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { requireUserId } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { getStorageProvider } from "@/lib/storage";
+import { sanitizeImage } from "@/lib/images/sanitize-image";
 import { validateImageFile } from "@/lib/validation/upload";
 import { healthObservationFlagsSchema } from "@/lib/validation/health-analysis";
 import { statusFromScore } from "@/lib/botanics/health-status";
@@ -38,7 +39,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const recommendations = JSON.parse(String(formData.get("recommendations") ?? "[]"));
     const sharePhotoForSpecies = formData.get("sharePhotoForSpecies") === "true";
 
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const buffer = await sanitizeImage(Buffer.from(await file.arrayBuffer()), file.type);
     const storage = getStorageProvider();
     const { key } = await storage.upload({ buffer, fileName: file.name, mimeType: file.type, ownerId: userId });
 

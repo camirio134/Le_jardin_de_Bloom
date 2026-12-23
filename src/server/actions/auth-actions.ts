@@ -16,6 +16,7 @@ export async function registerAction(_prevState: ActionResult, formData: FormDat
     name: formData.get("name"),
     email: formData.get("email"),
     password: formData.get("password"),
+    ageConfirmed: formData.get("ageConfirmed"),
   });
 
   if (!parsed.success) {

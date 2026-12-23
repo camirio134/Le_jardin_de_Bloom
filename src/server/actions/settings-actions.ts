@@ -18,24 +18,21 @@ export interface ActionResult {
 export async function updateProfileAction(formData: FormData): Promise<ActionResult> {
   const parsed = updateProfileSchema.safeParse({
     name: formData.get("name"),
-    city: formData.get("city") || undefined,
+    city: formData.get("city") ?? undefined,
   });
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message ?? "Formulaire invalide" };
   }
 
   const userId = await requireUserId();
-  await prisma.user.update({ where: { id: userId }, data: { name: parsed.data.name, city: parsed.data.city } });
+  await prisma.user.update({
+    where: { id: userId },
+    // Champ vidé = ville effacée.
+    data: { name: parsed.data.name, city: parsed.data.city || null },
+  });
 
   revalidatePath("/profile");
   revalidatePath("/settings");
   revalidatePath("/"); // la météo de l'accueil dépend de la ville
-  return { success: true };
-}
-
-export async function updateConsentAction(input: { consentLocation?: boolean; consentNotifications?: boolean }): Promise<ActionResult> {
-  const userId = await requireUserId();
-  await prisma.user.update({ where: { id: userId }, data: input });
-  revalidatePath("/settings/privacy");
   return { success: true };
 }
