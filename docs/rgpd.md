@@ -12,6 +12,7 @@ Responsable et contact : `src/config/legal.ts`. Les textes publics sont dans
 | Profil | ville (facultative), lieu, nombre de plantes, animaux | contrat | Vercel, Neon, MET Norway ou Open-Meteo (ville seule) | vie du compte |
 | Photos et analyses | photos sans métadonnées, scores | contrat | Vercel, Neon, service d'IA selon `AI_PROVIDER` | vie du compte |
 | Photo de profil (facultative) | image réduite, sans métadonnées | contrat | Vercel, Neon | jusqu'au retrait |
+| Photos des fiches plantes | adresse IP | intérêt légitime | iNaturalist (AWS), Wikimedia | selon ces services |
 | Signalement d'un problème | email envoyé par la personne | intérêt légitime | messagerie du responsable | le temps du traitement |
 | Sécurité | adresse IP, journaux | intérêt légitime | Vercel | durée fixée par l'hébergeur |
 

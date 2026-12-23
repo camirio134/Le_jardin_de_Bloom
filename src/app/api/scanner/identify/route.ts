@@ -3,6 +3,7 @@ import { requireUserId } from "@/lib/auth/session";
 import { getVisionProvider } from "@/lib/ai";
 import { sanitizeImage } from "@/lib/images/sanitize-image";
 import { validateImageFile } from "@/lib/validation/upload";
+import { findSpeciesByLatinName } from "@/server/queries/species";
 import { toFriendlyMessage } from "@/lib/errors";
 
 // Au-delà de la limite par défaut (10s sur le plan Hobby) : le fournisseur
@@ -31,7 +32,8 @@ export async function POST(request: Request) {
       mimeType: file.type,
     });
 
-    return NextResponse.json({ identification });
+    const species = await findSpeciesByLatinName(identification.scientificName);
+    return NextResponse.json({ identification, speciesId: species?.id ?? null });
   } catch (error) {
     return NextResponse.json({ error: toFriendlyMessage(error) }, { status: 500 });
   }

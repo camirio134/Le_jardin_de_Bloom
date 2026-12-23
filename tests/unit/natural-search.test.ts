@@ -1,20 +1,29 @@
 import { describe, expect, it } from "vitest";
+import { normalizeName, searchTokens } from "@/lib/botanics/normalize";
 import { parseNaturalSearch } from "@/lib/botanics/natural-search";
 
 describe("parseNaturalSearch", () => {
-  it("extrait la difficulté et la lumière d'une recherche naturelle", () => {
-    const filters = parseNaturalSearch("plante facile avec peu de lumière");
-    expect(filters.difficulty).toBe("facile");
-    expect(filters.light).toBe("faible");
+  it("extrait la lumière, l'eau et les animaux", () => {
+    expect(parseNaturalSearch("plante d'ombre avec peu d'arrosage, sans danger pour mon chat")).toEqual({
+      light: "faible",
+      water: "faible",
+      petSafe: true,
+    });
   });
 
   it("détecte une catégorie évoquée en langage naturel", () => {
-    const filters = parseNaturalSearch("une plante adaptée à une salle de bain");
-    expect(filters.category).toBe("tropicales");
+    expect(parseNaturalSearch("une plante adaptée à une salle de bain").category).toBe("tropicales");
   });
 
-  it("retourne un objet vide si rien ne correspond", () => {
-    const filters = parseNaturalSearch("bonjour");
-    expect(filters).toEqual({});
+  it("ne voit pas un chat dans « achat », ni rien dans une phrase quelconque", () => {
+    expect(parseNaturalSearch("achat")).toEqual({});
+    expect(parseNaturalSearch("bonjour")).toEqual({});
+  });
+});
+
+describe("recherche par nom", () => {
+  it("ignore accents, ligatures et petits mots", () => {
+    expect(normalizeName("Œillet d’Inde")).toBe("oeillet d inde");
+    expect(searchTokens("les Érables du Japon")).toEqual(["erable", "japon"]);
   });
 });

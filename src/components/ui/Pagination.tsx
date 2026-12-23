@@ -19,7 +19,7 @@ export function Pagination({ page, totalPages, buildHref }: PaginationProps) {
       <PaginationLink href={buildHref(page - 1)} disabled={prevDisabled} aria-label="Page précédente">
         ← Précédent
       </PaginationLink>
-      <span className="text-small text-cocoa/70">
+      <span className="text-small text-ivory">
         Page {page} / {totalPages}
       </span>
       <PaginationLink href={buildHref(page + 1)} disabled={nextDisabled} aria-label="Page suivante">

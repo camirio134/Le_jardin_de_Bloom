@@ -72,7 +72,12 @@ model PlantSpecies {
   scientificName   String   @unique
   family           String?
   origin           String?
-  category         PlantCategory
+  category         PlantCategory // catégorie principale (illustration par défaut)
+  categories       PlantCategory[] @default([]) // toutes les catégories qui conviennent
+  sortName         String   @default("") // nom sans accent ni majuscule, pour l'ordre alphabétique
+  searchText       String   @default("") // « | nom | autre nom | », sans accent
+  exposure         String? // full_sun | sun_part_shade | part_shade | shade | indirect_bright | indirect_medium
+  waterNeed        String? // low | medium | high
   light            String
   temperatureRange String?
   humidity         String?
@@ -84,17 +89,28 @@ model PlantSpecies {
   commonProblems   String[] @default([])
   pests            String[] @default([])
   toxicity         String?
-  difficulty       String   @default("facile") // "facile" | "modere" | "exigeant"
-  petSafe          Boolean  @default(true)
+  difficulty       String?
+  /// Vrai seulement si une source le dit pour le chien et le chat ; « inconnu » vaut faux.
+  petSafe          Boolean  @default(false)
   indoorOutdoor    String   @default("interieur") // "interieur" | "exterieur" | "les-deux"
   imageUrl         String?
   similarSpeciesIds String[] @default([])
+  details          Json? // reste de la fiche, voir src/types/species.ts
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
   plants           Plant[]
 
   @@index([category])
+  @@index([sortName])
+  @@index([categories], type: Gin)
+}
+
+/// Version du fichier de catalogue chargée en base (scripts/import-species.mjs).
+model CatalogueImport {
+  id         String   @id
+  version    String
+  importedAt DateTime @default(now())
 }
 
 // ============================================================

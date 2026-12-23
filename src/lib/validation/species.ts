@@ -24,9 +24,12 @@ export const plantCategorySchema = z.enum([
 export const speciesSearchSchema = z.object({
   query: z.string().trim().max(200).optional(),
   category: plantCategorySchema.optional(),
-  light: z.string().trim().max(60).optional(),
-  difficulty: z.enum(["facile", "modere", "exigeant"]).optional(),
-  petSafe: z.coerce.boolean().optional(),
-  indoorOutdoor: z.enum(["interieur", "exterieur", "les-deux"]).optional(),
+  /** Première lettre du nom. */
+  letter: z.string().regex(/^[a-z]$/).optional(),
+  light: z.enum(["faible", "indirecte", "vive"]).optional(),
+  water: z.enum(["faible", "eleve"]).optional(),
+  petSafe: z
+    .union([z.boolean(), z.enum(["true", "false"]).transform((value) => value === "true")])
+    .optional(),
 });
 export type SpeciesSearchInput = z.infer<typeof speciesSearchSchema>;

@@ -91,6 +91,10 @@ export default function PrivacyPolicyPage() {
             <strong>geo.api.gouv.fr</strong> (service de l&apos;État français) : propose les noms de villes pendant que tu
             tapes. Il reçoit le texte saisi et ton adresse IP.
           </li>
+          <li>
+            <strong>iNaturalist et Wikimedia</strong> (États-Unis) : les photos des fiches plantes sont affichées directement depuis
+            leurs serveurs, qui reçoivent ton adresse IP. Ton nom et ton email ne leur sont pas transmis.
+          </li>
         </ul>
         <p>
           Les photos sont stockées à une adresse longue et impossible à deviner, qui n&apos;est affichée que dans ton compte.

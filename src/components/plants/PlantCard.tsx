@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { isCataloguePhoto } from "@/lib/images/catalogue-photo";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -23,7 +24,7 @@ export function PlantCard({ id, name, speciesCommonName, status, healthScore, ph
       <Card padded={false} className="overflow-hidden" lift>
         <div className="relative aspect-[4/3] bg-peach-light">
           {photoUrl ? (
-            <Image src={photoUrl} alt={name} fill className="object-cover" sizes="(min-width: 640px) 300px, 50vw" />
+            <Image src={photoUrl} unoptimized={isCataloguePhoto(photoUrl)} alt={name} fill className="object-cover" sizes="(min-width: 640px) 300px, 50vw" />
           ) : (
             <div className="flex h-full items-center justify-center text-h1" aria-hidden="true">
               🌿

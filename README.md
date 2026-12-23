@@ -49,6 +49,7 @@ npm run db:migrate
 ## 5. Seed (données de démonstration)
 
 ```bash
+npm run db:species   # charge les 9 000 fiches plantes
 npm run db:seed
 ```
 

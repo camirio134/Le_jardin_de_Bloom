@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { searchSpecies } from "@/server/queries/species";
-import { parseNaturalSearch } from "@/lib/botanics/natural-search";
 import { speciesSearchSchema } from "@/lib/validation/species";
 import { SpeciesCard } from "@/components/explore/SpeciesCard";
 import { ExploreFilters } from "@/components/explore/ExploreFilters";
+import { LetterNav } from "@/components/explore/LetterNav";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
@@ -14,75 +14,72 @@ export const metadata: Metadata = {
   description: "Découvre de nouvelles espèces de plantes et trouve celle qui te correspond.",
 };
 
+const FILTER_KEYS = ["query", "category", "letter", "petSafe"] as const;
+
 export default async function ExplorePage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const params = await searchParams;
-  const naturalFilters = params.query ? parseNaturalSearch(params.query) : {};
+  const parsed = speciesSearchSchema.safeParse(params);
+  const filters = parsed.success ? parsed.data : {};
+  const hasFilters = FILTER_KEYS.some((key) => params[key]);
+  const { items: species, total, page, totalPages } = await searchSpecies(filters, Number(params.page) || 1);
 
-  const parsed = speciesSearchSchema.safeParse({
-    query: params.query,
-    category: params.category ?? naturalFilters.category,
-    difficulty: naturalFilters.difficulty,
-    petSafe: params.petSafe,
-  });
-
-  const page = Number(params.page) || 1;
-  const hasFilters = Boolean(params.query || params.category || params.petSafe);
-  const { items: species, totalPages } = await searchSpecies(parsed.success ? parsed.data : {}, page);
-
-  function buildHref(targetPage: number): string {
+  function buildHref(changes: Record<string, string | null>): string {
     const query = new URLSearchParams();
-    if (params.query) query.set("query", params.query);
-    if (params.category) query.set("category", params.category);
-    if (params.petSafe) query.set("petSafe", params.petSafe);
-    query.set("page", String(targetPage));
+    for (const key of FILTER_KEYS) {
+      const value = key in changes ? changes[key] : params[key];
+      if (value) query.set(key, value);
+    }
+    if (changes.page) query.set("page", changes.page);
     return `/explore?${query.toString()}`;
   }
 
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="font-heading text-h1 text-ivory sm:text-cocoa">Explorer</h1>
-        <p className="text-small text-ivory/80 sm:text-cocoa/60">
-          Découvre de nouvelles plantes et trouve celle qui te correspond.
-        </p>
+        <h1 className="font-heading text-h1 text-ivory">Explorer</h1>
+        <p className="text-small text-ivory">Découvre de nouvelles plantes et trouve celle qui te correspond.</p>
       </header>
 
-      {(species.length > 0 || hasFilters) && <ExploreFilters />}
+      {(total > 0 || hasFilters) && (
+        <>
+          <ExploreFilters />
+          <LetterNav active={filters.letter} buildHref={(letter) => buildHref({ letter })} />
+        </>
+      )}
+
+      {filters.petSafe && (
+        <p className="rounded-card bg-ivory p-4 text-small text-cocoa">
+          🐾 Ces plantes ne sont pas signalées toxiques pour le chien et le chat. Ce n&apos;est pas une garantie : un animal qui en
+          mange beaucoup peut quand même être malade.
+        </p>
+      )}
 
       {species.length === 0 ? (
         <EmptyState
           title={hasFilters ? "Aucune plante ne correspond à ta recherche" : "Aucune fiche pour l'instant"}
           description={
-            hasFilters
-              ? "Essaie d'autres mots-clés ou retire un filtre."
-              : "Bloom prépare de nouvelles fiches. Reviens bientôt !"
+            hasFilters ? "Essaie d'autres mots-clés ou retire un filtre." : "Bloom prépare de nouvelles fiches. Reviens bientôt !"
           }
           bloomEmotion="surprised"
         />
       ) : (
         <>
+          <p className="text-small font-semibold text-ivory">
+            {total.toLocaleString("fr-FR")} {total > 1 ? "plantes" : "plante"}, de A à Z
+          </p>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {species.map((s) => (
-              <SpeciesCard
-                key={s.id}
-                id={s.id}
-                commonName={s.commonName}
-                scientificName={s.scientificName}
-                category={s.category}
-                light={s.light}
-                difficulty={s.difficulty}
-                imageUrl={s.imageUrl}
-              />
+              <SpeciesCard key={s.id} species={s} />
             ))}
           </div>
-          <Pagination page={page} totalPages={totalPages} buildHref={buildHref} />
+          <Pagination page={page} totalPages={totalPages} buildHref={(target) => buildHref({ page: String(target) })} />
           <div className="flex justify-center">
             <Link href="/explore/compare">
-              <Button variant="tertiary">Comparer deux espèces</Button>
+              <Button variant="secondary">Comparer deux espèces</Button>
             </Link>
           </div>
         </>

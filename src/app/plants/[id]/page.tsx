@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
+import { isCataloguePhoto } from "@/lib/images/catalogue-photo";
 import type { Metadata } from "next";
 import { requireUserId } from "@/lib/auth/session";
 import { getPlantById } from "@/server/queries/plants";
@@ -71,7 +73,7 @@ export default async function PlantDetailPage({ params }: { params: Promise<{ id
       <div className="overflow-hidden rounded-card bg-ivory shadow-soft">
         <div className="relative aspect-[16/9] bg-peach-light">
           {heroUrl ? (
-            <Image src={heroUrl} alt={plant.name} fill className="object-cover" priority />
+            <Image src={heroUrl} unoptimized={isCataloguePhoto(heroUrl)} alt={plant.name} fill className="object-cover" priority />
           ) : (
             <div className="flex h-full items-center justify-center text-h1" aria-hidden="true">
               🌿
@@ -85,7 +87,14 @@ export default async function PlantDetailPage({ params }: { params: Promise<{ id
               {PLANT_STATUS[plant.status].label}
             </Badge>
           </div>
-          {plant.species && <p className="text-small italic text-cocoa/60">{plant.species.commonName} · {plant.species.scientificName}</p>}
+          {plant.species && (
+            <p className="text-small text-cocoa">
+              {plant.species.commonName} · <em>{plant.species.scientificName}</em> ·{" "}
+              <Link href={`/explore/${plant.species.id}`} className="font-semibold underline">
+                Voir la fiche
+              </Link>
+            </p>
+          )}
           <QuickCareActions plantId={plant.id} />
         </div>
       </div>

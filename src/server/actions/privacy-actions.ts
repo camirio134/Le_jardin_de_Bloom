@@ -21,7 +21,7 @@ export async function exportUserDataAction(): Promise<{ success: true; data: str
     include: {
       plants: {
         include: {
-          species: true,
+          species: { select: { commonName: true, scientificName: true } },
           location: true,
           environment: true,
           photos: true,

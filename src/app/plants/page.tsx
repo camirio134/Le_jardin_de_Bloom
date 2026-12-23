@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { requireUserId } from "@/lib/auth/session";
 import { getUserPlants } from "@/server/queries/plants";
-import { getAllSpecies } from "@/server/queries/species";
 import { resolvePhotoUrl } from "@/server/queries/photos";
 import { PlantCard } from "@/components/plants/PlantCard";
 import { AddPlantButton } from "@/components/plants/AddPlantButton";
@@ -12,7 +11,7 @@ export const metadata: Metadata = { title: "Mes plantes" };
 
 export default async function PlantsPage() {
   const userId = await requireUserId();
-  const [plants, species] = await Promise.all([getUserPlants(userId), getAllSpecies()]);
+  const plants = await getUserPlants(userId);
 
   const plantsWithPhotos = await Promise.all(
     plants.map(async (plant) => {
@@ -29,7 +28,7 @@ export default async function PlantsPage() {
           <BloomCharacter emotion="happy" size="sm" />
           <h1 className="font-heading text-h1 text-ivory sm:text-cocoa">Mes plantes</h1>
         </div>
-        <AddPlantButton species={species.map((s) => ({ id: s.id, commonName: s.commonName, scientificName: s.scientificName }))} />
+        <AddPlantButton />
       </header>
 
       {plantsWithPhotos.length === 0 ? (
@@ -37,9 +36,7 @@ export default async function PlantsPage() {
           title="Ton jardin est encore tout petit…"
           description="On commence par planter quelque chose ? 🌱"
           bloomEmotion="happy"
-          action={
-            <AddPlantButton species={species.map((s) => ({ id: s.id, commonName: s.commonName, scientificName: s.scientificName }))} />
-          }
+          action={<AddPlantButton />}
         />
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">

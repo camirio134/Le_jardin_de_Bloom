@@ -34,6 +34,19 @@ export default function LegalNoticePage() {
           l&apos;expose pas à un animal en te fiant uniquement à ce site.
         </p>
       </LegalSection>
+      <LegalSection title="Sources des fiches plantes">
+        <p>
+          Noms et répartition :{" "}
+          <a href="https://doi.org/10.34885/nswv-8994" className="underline" rel="noreferrer" target="_blank">
+            World Checklist of Vascular Plants, Royal Botanic Gardens, Kew
+          </a>
+          , traduits et mis en forme. Les autres sources sont citées en bas de chaque fiche.
+        </p>
+        <p>
+          Les photos appartiennent à leurs auteurs et sont publiées sous licence Creative Commons ; l&apos;auteur et la licence
+          figurent sur la fiche de chaque plante.
+        </p>
+      </LegalSection>
     </LegalPage>
   );
 }

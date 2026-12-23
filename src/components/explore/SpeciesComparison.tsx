@@ -2,48 +2,28 @@
 
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
-import { Select } from "@/components/ui/Select";
+import { SpeciesPicker } from "@/components/explore/SpeciesPicker";
 import { PLANT_CATEGORIES } from "@/constants/plant-categories";
-import type { PlantSpecies } from "@prisma/client";
+import type { SpeciesSummary } from "@/server/queries/species";
 
-export interface SpeciesComparisonProps {
-  allSpecies: PlantSpecies[];
-}
-
-const ROWS: Array<{ key: keyof PlantSpecies; label: string; icon: string }> = [
+const ROWS: Array<{ key: keyof SpeciesSummary; label: string; icon: string }> = [
   { key: "light", label: "Lumière", icon: "☀️" },
   { key: "watering", label: "Eau", icon: "💧" },
-  { key: "difficulty", label: "Difficulté", icon: "🎯" },
   { key: "humidity", label: "Humidité", icon: "💦" },
   { key: "toxicity", label: "Toxicité", icon: "⚠️" },
-  { key: "fertilizing", label: "Entretien", icon: "🌸" },
+  { key: "fertilizing", label: "Engrais", icon: "🌸" },
 ];
 
-export function SpeciesComparison({ allSpecies }: SpeciesComparisonProps) {
-  const [idA, setIdA] = useState(allSpecies[0]?.id ?? "");
-  const [idB, setIdB] = useState(allSpecies[1]?.id ?? "");
-
-  const speciesA = allSpecies.find((s) => s.id === idA);
-  const speciesB = allSpecies.find((s) => s.id === idB);
+export function SpeciesComparison() {
+  const [speciesA, setSpeciesA] = useState<SpeciesSummary | null>(null);
+  const [speciesB, setSpeciesB] = useState<SpeciesSummary | null>(null);
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        <Select label="Espèce 1" value={idA} onChange={(e) => setIdA(e.target.value)}>
-          {allSpecies.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.commonName}
-            </option>
-          ))}
-        </Select>
-        <Select label="Espèce 2" value={idB} onChange={(e) => setIdB(e.target.value)}>
-          {allSpecies.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.commonName}
-            </option>
-          ))}
-        </Select>
-      </div>
+      <Card className="grid gap-4 sm:grid-cols-2">
+        <SpeciesPicker label="Espèce 1" value={speciesA} onChange={setSpeciesA} />
+        <SpeciesPicker label="Espèce 2" value={speciesB} onChange={setSpeciesB} />
+      </Card>
 
       {speciesA && speciesB && (
         <>

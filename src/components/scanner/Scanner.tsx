@@ -21,6 +21,7 @@ type ScannerState = "idle" | "preview" | "analyzing" | "result" | "error";
 
 interface AnalyzeResponse {
   identification: PlantIdentification;
+  speciesId: string | null;
   health: HealthObservation;
   questions: BloomQuestion[];
   recommendation: Recommendation;
@@ -29,12 +30,11 @@ interface AnalyzeResponse {
 
 export interface ScannerProps {
   existingPlants: Array<{ id: string; name: string }>;
-  speciesLookup: Record<string, string | undefined>; // scientificName -> speciesId
   /** Service externe qui reçoit la photo ; null quand l'analyse est simulée. */
   aiRecipient: string | null;
 }
 
-export function Scanner({ existingPlants, speciesLookup, aiRecipient }: ScannerProps) {
+export function Scanner({ existingPlants, aiRecipient }: ScannerProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -75,7 +75,7 @@ export function Scanner({ existingPlants, speciesLookup, aiRecipient }: ScannerP
       const analyzeData = await analyzeRes.json();
       if (!analyzeRes.ok) throw new Error(analyzeData.error);
 
-      setResult({ identification: identifyData.identification, ...analyzeData });
+      setResult({ identification: identifyData.identification, speciesId: identifyData.speciesId, ...analyzeData });
       setNewPlantName(identifyData.identification.commonName);
       setState("result");
     } catch {
@@ -94,7 +94,7 @@ export function Scanner({ existingPlants, speciesLookup, aiRecipient }: ScannerP
         const createResult = await createPlantAction({
           name: newPlantName || result.identification.commonName,
           // Reliée à la fiche du catalogue si elle existe ; le Scanner n'en crée jamais.
-          speciesId: speciesLookup[result.identification.scientificName],
+          speciesId: result.speciesId ?? undefined,
         });
         if (!createResult.success || !createResult.id) throw new Error(createResult.error);
         plantId = createResult.id;

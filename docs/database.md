@@ -10,7 +10,9 @@ renseignées, les requêtes continuent de les filtrer.
 - **User** — compte, profil onboarding (ville, lieu des plantes, animaux,
   nombre de plantes), consentements RGPD.
 - **PlantSpecies** — catalogue en lecture seule : le site ne crée, ne modifie
-  et ne supprime aucune fiche, il est alimenté directement en base. fiche générale d'une espèce (nom commun, scientifique,
+  et ne supprime aucune fiche. `scripts/catalogue/build_catalogue.py` produit
+  `prisma/data/species.json.gz` depuis BotaBase, `scripts/import-species.mjs` le
+  charge au build de production. fiche générale d'une espèce (nom commun, scientifique,
   famille, origine, lumière, température, humidité, arrosage, fertilisation,
   taille, rempotage, propagation, problèmes courants, nuisibles, toxicité,
   catégorie parmi les 18 du PDF, espèces similaires).

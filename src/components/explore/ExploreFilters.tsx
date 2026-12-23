@@ -31,7 +31,7 @@ export function ExploreFilters() {
         }}
       >
         <Input
-          placeholder="« plante facile avec peu de lumière »"
+          placeholder="tomate, monstera, plante d'ombre…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Rechercher une plante"

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { SPECIES_SUMMARY } from "@/server/queries/species";
 
 /** Toutes ces fonctions filtrent systématiquement par userId — jamais de confiance dans un id seul. */
 
@@ -6,7 +7,7 @@ export async function getUserPlants(userId: string) {
   return prisma.plant.findMany({
     where: { userId, deletedAt: null },
     include: {
-      species: true,
+      species: { select: SPECIES_SUMMARY },
       location: true,
       healthAnalyses: { orderBy: { createdAt: "desc" }, take: 1 },
       photos: { orderBy: { takenAt: "desc" }, take: 1 },
@@ -19,7 +20,7 @@ export async function getPlantById(userId: string, plantId: string) {
   return prisma.plant.findFirst({
     where: { id: plantId, userId, deletedAt: null },
     include: {
-      species: true,
+      species: { select: SPECIES_SUMMARY },
       location: true,
       environment: true,
       photos: { orderBy: { takenAt: "desc" } },
@@ -36,7 +37,7 @@ export async function getPlantById(userId: string, plantId: string) {
 export async function getPlantsToWatch(userId: string, limit = 3) {
   return prisma.plant.findMany({
     where: { userId, deletedAt: null, status: { in: ["watch", "attention"] } },
-    include: { species: true },
+    include: { species: { select: SPECIES_SUMMARY } },
     orderBy: { updatedAt: "desc" },
     take: limit,
   });
