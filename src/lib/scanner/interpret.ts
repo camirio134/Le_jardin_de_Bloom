@@ -7,21 +7,25 @@ export interface PlantGuess {
 }
 
 export interface ScanResult {
-  /** Faux quand l'IA doute, ou pense voir autre chose qu'une plante connue. */
+  /** Faux quand l'IA doute, ou pense voir autre chose qu'une plante qu'elle connaît bien. */
   recognized: boolean;
   /** Les trois plantes les plus probables, vide si `recognized` est faux. */
   guesses: PlantGuess[];
 }
 
-/** Plantes que l'IA a apprises. */
-export const KNOWN_SPECIES_IDS = config.plantes.filter((id): id is string => id !== null);
+/** Plantes que l'IA reconnaît assez bien pour les nommer. */
+export const KNOWN_SPECIES_IDS: string[] = config.fiables;
+
+const reliable = new Set(KNOWN_SPECIES_IDS);
 
 export function interpret(probabilities: ArrayLike<number>): ScanResult {
-  const ranked = config.plantes
+  const ranked = (config.plantes as Array<string | null>)
     .map((speciesId, index) => ({ speciesId, confidence: probabilities[index] ?? 0 }))
     .sort((a, b) => b.confidence - a.confidence);
   const best = ranked[0]!;
-  if (best.speciesId === null || !(best.confidence >= config.seuil)) return { recognized: false, guesses: [] };
+  if (best.speciesId === null || !reliable.has(best.speciesId) || !(best.confidence >= config.seuil)) {
+    return { recognized: false, guesses: [] };
+  }
   return {
     recognized: true,
     guesses: ranked.filter((guess): guess is PlantGuess => guess.speciesId !== null).slice(0, 3),

@@ -4,7 +4,7 @@ import { interpret, type ScanResult } from "./interpret";
 
 /**
  * Reconnaissance dans le navigateur : la photo ne quitte pas l'appareil.
- * Le modèle vient de scripts/scanner-ia/entrainer.py.
+ * Le modèle vient de scripts/scanner-ia.
  */
 const SIZE = 224;
 const FOLDER = "/scanner-ia";
@@ -62,18 +62,12 @@ async function centerSquare(photo: Blob): Promise<Uint8ClampedArray> {
 
 export async function recognizePlant(photo: Blob): Promise<ScanResult> {
   const [{ ort, session }, pixels] = await Promise.all([prepareScanner(), centerSquare(photo)]);
-  // Deux vues, la photo et son miroir, canaux séparés, valeurs de 0 à 1.
+  // Canaux séparés, valeurs de 0 à 1.
   const plane = SIZE * SIZE;
-  const input = new Float32Array(2 * 3 * plane);
-  for (let row = 0; row < SIZE; row++) {
-    for (let column = 0; column < SIZE; column++) {
-      for (let channel = 0; channel < 3; channel++) {
-        const value = pixels[(row * SIZE + column) * 4 + channel]! / 255;
-        input[channel * plane + row * SIZE + column] = value;
-        input[(3 + channel) * plane + row * SIZE + (SIZE - 1 - column)] = value;
-      }
-    }
+  const input = new Float32Array(3 * plane);
+  for (let i = 0; i < plane; i++) {
+    for (let channel = 0; channel < 3; channel++) input[channel * plane + i] = pixels[i * 4 + channel]! / 255;
   }
-  const output = await session.run({ photo: new ort.Tensor("float32", input, [2, 3, SIZE, SIZE]) });
+  const output = await session.run({ photo: new ort.Tensor("float32", input, [1, 3, SIZE, SIZE]) });
   return interpret(output.probabilites!.data as Float32Array);
 }

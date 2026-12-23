@@ -14,7 +14,10 @@ export default async function ScannerPage() {
   return (
     <div className="space-y-6">
       <h1 className="font-heading text-h1 text-ivory">Scanner</h1>
-      <Scanner existingPlants={plants.map((p) => ({ id: p.id, name: p.name }))} knownSpecies={knownSpecies} />
+      <Scanner
+        existingPlants={plants.map((p) => ({ id: p.id, name: p.name }))}
+        knownSpecies={knownSpecies.map(({ id, commonName, scientificName }) => ({ id, commonName, scientificName }))}
+      />
     </div>
   );
 }

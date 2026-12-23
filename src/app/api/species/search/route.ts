@@ -1,11 +1,16 @@
 import { NextResponse } from "next/server";
-import { searchSpecies } from "@/server/queries/species";
+import { getSpeciesSummaries, searchSpecies } from "@/server/queries/species";
 import { speciesSearchSchema } from "@/lib/validation/species";
 import { toFriendlyMessage } from "@/lib/errors";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
+    const ids = searchParams.get("ids");
+    if (ids) {
+      return NextResponse.json({ species: await getSpeciesSummaries(ids.split(",").slice(0, 10)) });
+    }
+
     const parsed = speciesSearchSchema.safeParse(Object.fromEntries(searchParams.entries()));
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Requête invalide" }, { status: 400 });

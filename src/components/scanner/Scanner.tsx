@@ -24,8 +24,8 @@ type ScannerState = "idle" | "analyzing" | "result" | "error";
 
 export interface ScannerProps {
   existingPlants: Array<{ id: string; name: string }>;
-  /** Fiches des plantes que l'IA a apprises. */
-  knownSpecies: SpeciesSummary[];
+  /** Plantes que l'IA sait nommer, de A à Z. */
+  knownSpecies: PickedSpecies[];
 }
 
 export function Scanner({ existingPlants, knownSpecies }: ScannerProps) {
@@ -37,6 +37,7 @@ export function Scanner({ existingPlants, knownSpecies }: ScannerProps) {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
+  const [guessedSpecies, setGuessedSpecies] = useState<SpeciesSummary[]>([]);
   const [chosen, setChosen] = useState<PickedSpecies | null>(null);
   const [saveTarget, setSaveTarget] = useState("new");
   const [plantName, setPlantName] = useState("");
@@ -45,7 +46,14 @@ export function Scanner({ existingPlants, knownSpecies }: ScannerProps) {
   async function analyze(photo: File) {
     setState("analyzing");
     try {
-      setResult(await recognizePlant(photo));
+      const scan = await recognizePlant(photo);
+      if (scan.recognized) {
+        // Seuls les identifiants des trois fiches partent, jamais la photo.
+        const response = await fetch(`/api/species/search?ids=${scan.guesses.map((guess) => guess.speciesId).join(",")}`);
+        if (!response.ok) throw new Error(`Fiches indisponibles (${response.status})`);
+        setGuessedSpecies(((await response.json()) as { species: SpeciesSummary[] }).species);
+      }
+      setResult(scan);
       setState("result");
     } catch (error) {
       console.error("Scanner :", error);
@@ -104,7 +112,7 @@ export function Scanner({ existingPlants, knownSpecies }: ScannerProps) {
   }
 
   const guesses = (result?.guesses ?? []).flatMap((guess) => {
-    const species = knownSpecies.find((s) => s.id === guess.speciesId);
+    const species = guessedSpecies.find((s) => s.id === guess.speciesId);
     return species ? [{ species, percent: Math.round(guess.confidence * 100) }] : [];
   });
 
@@ -131,7 +139,7 @@ export function Scanner({ existingPlants, knownSpecies }: ScannerProps) {
             <div>
               <h2 className="font-heading text-h3 text-cocoa">Montre ta plante à Bloom</h2>
               <p className="mt-1 text-small text-cocoa">
-                Bloom apprend encore : il reconnaît {knownSpecies.length} plantes d&apos;intérieur pour l&apos;instant.
+                Bloom apprend encore : il reconnaît {knownSpecies.length} plantes d&apos;intérieur et tropicales pour l&apos;instant.
               </p>
             </div>
             <Button
@@ -144,20 +152,24 @@ export function Scanner({ existingPlants, knownSpecies }: ScannerProps) {
             </Button>
             <p className="text-caption text-cocoa">
               La photo est analysée dans ton appareil. Elle n&apos;est envoyée au site que si tu ajoutes la plante à ton jardin. Le
-              premier scan télécharge environ 13 Mo : préfère le Wi-Fi.
+              premier scan télécharge environ 14 Mo : préfère le Wi-Fi.
             </p>
           </Card>
           <Card>
-            <h2 className="font-heading text-h4 text-cocoa">Les plantes que Bloom connaît</h2>
-            <ul className="mt-2 grid gap-1 text-small text-cocoa sm:grid-cols-2">
-              {knownSpecies.map((species) => (
-                <li key={species.id}>
-                  <Link href={`/explore/${species.id}`} className="underline">
-                    {species.commonName}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <details>
+              <summary className="cursor-pointer font-heading text-h4 text-cocoa">
+                Voir les {knownSpecies.length} plantes que Bloom connaît
+              </summary>
+              <ul className="mt-3 grid gap-1 text-small text-cocoa sm:grid-cols-2">
+                {knownSpecies.map((species) => (
+                  <li key={species.id}>
+                    <Link href={`/explore/${species.id}`} prefetch={false} className="underline">
+                      {species.commonName}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </Card>
         </>
       )}

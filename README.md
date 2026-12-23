@@ -87,7 +87,7 @@ et renseigner `STORAGE_PROVIDER`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`,
 Le Scanner reconnaît les plantes dans le navigateur, sans service extérieur
 (`src/lib/scanner`). Le modèle est `public/scanner-ia/modele.onnx` et la liste
 des plantes connues `src/config/scanner-ia.json`. Pour en apprendre d'autres,
-relancer `scripts/scanner-ia/entrainer.py` avec un dossier de photos.
+suivre `scripts/scanner-ia/LISEZMOI.md`.
 
 ## 10. Configuration météo
 
