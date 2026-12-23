@@ -4,7 +4,7 @@
  */
 export const LEGAL = {
   /** Personne responsable des données (article 13 du RGPD). */
-  controllerName: "À COMPLÉTER",
+  controllerName: "Camille",
   /** Adresse à laquelle les utilisateurs exercent leurs droits. */
   contactEmail: "bardocamillerio@gmail.com",
   lastUpdated: "23 décembre 2026",
