@@ -46,8 +46,6 @@ export default async function PlantsPage() {
               id={plant.id}
               name={plant.name}
               speciesCommonName={plant.species?.commonName}
-              status={plant.status}
-              healthScore={plant.healthScore}
               photoUrl={plant.photoUrl}
               locationName={plant.location?.name}
             />

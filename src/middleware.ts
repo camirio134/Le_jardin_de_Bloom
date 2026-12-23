@@ -34,6 +34,6 @@ export default auth((req) => {
  */
 export const config = {
   matcher: [
-    "/((?!api/auth|_next/static|_next/image|bloom/|plants/placeholder|icons/|illustrations/|uploads/|.*\\.(?:ico|png|jpg|jpeg|gif|webp|svg|webmanifest|json|txt|xml)$).*)",
+    "/((?!api/auth|_next/static|_next/image|bloom/|plants/placeholder|icons/|illustrations/|uploads/|scanner-ia/|.*\\.(?:ico|png|jpg|jpeg|gif|webp|svg|webmanifest|json|txt|xml)$).*)",
   ],
 };

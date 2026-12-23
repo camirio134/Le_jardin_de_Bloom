@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { requireUserId } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
-import { getGardenSummary, getUserAchievements } from "@/server/queries/garden";
+import { countPlants, getUserAchievements } from "@/server/queries/garden";
 import { resolvePhotoUrl } from "@/server/queries/photos";
 import { Card } from "@/components/ui/Card";
 import { AvatarEditor } from "@/components/profile/AvatarEditor";
@@ -13,9 +13,9 @@ export const metadata: Metadata = { title: "Profil" };
 
 export default async function ProfilePage() {
   const userId = await requireUserId();
-  const [user, gardenSummary, achievements] = await Promise.all([
+  const [user, plantCount, achievements] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: userId } }),
-    getGardenSummary(userId),
+    countPlants(userId),
     getUserAchievements(userId),
   ]);
   const avatarUrl = user.avatarKey ? await resolvePhotoUrl(user.avatarKey) : undefined;
@@ -34,7 +34,7 @@ export default async function ProfilePage() {
 
       <div className="grid grid-cols-2 gap-3">
         <Card className="text-center">
-          <p className="font-heading text-h2 text-cocoa">{gardenSummary.total}</p>
+          <p className="font-heading text-h2 text-cocoa">{plantCount}</p>
           <p className="text-caption text-cocoa/60">Plantes</p>
         </Card>
         <Card className="text-center">

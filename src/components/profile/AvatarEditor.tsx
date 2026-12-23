@@ -5,25 +5,9 @@ import { useRouter } from "next/navigation";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
+import { shrinkImage } from "@/lib/images/shrink-image";
 
 const UPLOAD_SIZE_PX = 1024;
-
-/**
- * Réduit la photo dans le navigateur : une photo de téléphone dépasse souvent
- * la taille acceptée par l'hébergeur, et l'image d'origine n'a pas à partir.
- */
-async function shrink(file: File): Promise<File> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, UPLOAD_SIZE_PX / Math.min(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
-  if (!blob) throw new Error("Conversion impossible");
-  return new File([blob], "avatar.jpg", { type: "image/jpeg" });
-}
 
 export function AvatarEditor({ name, imageUrl }: { name: string; imageUrl?: string }) {
   const router = useRouter();
@@ -50,7 +34,7 @@ export function AvatarEditor({ name, imageUrl }: { name: string; imageUrl?: stri
     void send(async () => {
       let small: File;
       try {
-        small = await shrink(file);
+        small = await shrinkImage(file, UPLOAD_SIZE_PX);
       } catch {
         throw new Error("Cette image est illisible. Choisis une photo JPEG, PNG ou WEBP.");
       }

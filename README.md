@@ -82,13 +82,12 @@ Storage…), implémenter `StorageProvider` (voir `src/lib/storage/types.ts`)
 et renseigner `STORAGE_PROVIDER`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`,
 `STORAGE_SECRET_KEY`, `STORAGE_BUCKET`.
 
-## 9. Configuration de l'IA
+## 9. IA du Scanner
 
-Par défaut, `AI_PROVIDER=mock` utilise `MockVisionProvider` et
-`MockBloomProvider` (aucun appel réseau, réponses déterministes). Pour
-brancher un vrai provider, implémenter les interfaces de
-`src/lib/ai/vision/types.ts` et `src/lib/ai/bloom/types.ts`, renseigner
-`AI_PROVIDER=real` et `AI_API_KEY`.
+Le Scanner reconnaît les plantes dans le navigateur, sans service extérieur
+(`src/lib/scanner`). Le modèle est `public/scanner-ia/modele.onnx` et la liste
+des plantes connues `src/config/scanner-ia.json`. Pour en apprendre d'autres,
+relancer `scripts/scanner-ia/entrainer.py` avec un dossier de photos.
 
 ## 10. Configuration météo
 

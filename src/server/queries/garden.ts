@@ -1,18 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 
-export async function getGardenSummary(userId: string) {
-  const plants = await prisma.plant.findMany({
-    where: { userId, deletedAt: null },
-    select: { status: true },
-  });
-
-  return {
-    total: plants.length,
-    healthy: plants.filter((p) => p.status === "healthy").length,
-    watch: plants.filter((p) => p.status === "watch").length,
-    attention: plants.filter((p) => p.status === "attention").length,
-    unknown: plants.filter((p) => p.status === "unknown").length,
-  };
+export async function countPlants(userId: string) {
+  return prisma.plant.count({ where: { userId, deletedAt: null } });
 }
 
 export async function getVirtualGarden(userId: string) {

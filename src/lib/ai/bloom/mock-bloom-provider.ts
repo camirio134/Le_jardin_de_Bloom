@@ -104,6 +104,6 @@ export class MockBloomProvider implements BloomReasoningProvider {
       return { emotion: "advising", message: "Pluie prévue demain, pas besoin d'arroser les plantes extérieures !", priority: "normal" };
     }
 
-    return { emotion: "happy", message: `${plant} se porte bien aujourd'hui !`, priority: "low" };
+    return { emotion: "happy", message: `Bloom veille sur ${plant} avec toi 🌱`, priority: "low" };
   }
 }

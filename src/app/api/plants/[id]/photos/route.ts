@@ -35,6 +35,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       data: { plantId: id, storageKey: key, caption: (formData.get("caption") as string | null) ?? undefined },
     });
 
+    if (formData.get("fromScanner") === "true") {
+      for (const achievementId of ["first_scan", "first_analysis"]) {
+        await prisma.userAchievement.upsert({
+          where: { userId_achievementId: { userId, achievementId } },
+          update: {},
+          create: { userId, achievementId },
+        });
+      }
+    }
+
     revalidatePath(`/plants/${id}`);
     return NextResponse.json({ photoId: photo.id, url: await storage.getSignedUrl(key) });
   } catch (error) {

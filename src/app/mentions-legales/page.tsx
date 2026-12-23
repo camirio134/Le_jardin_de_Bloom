@@ -72,6 +72,15 @@ export default function LegalNoticePage() {
           .
         </p>
       </LegalSection>
+      <LegalSection title="IA du Scanner">
+        <p>
+          L&apos;IA a appris à partir de photos iNaturalist sous licences CC0 et CC BY :{" "}
+          <a href="/scanner-ia/credits.txt" className="underline" target="_blank">
+            liste des auteurs
+          </a>
+          . Elle s&apos;appuie sur le modèle MobileNetV3 (licence Apache 2.0) et le moteur ONNX Runtime (licence MIT).
+        </p>
+      </LegalSection>
       <LegalSection id="meteo" title="Source de la météo">
         <p>
           Données météo :{" "}

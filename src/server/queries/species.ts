@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
-import { normalizeName, searchTokens } from "@/lib/botanics/normalize";
+import { searchTokens } from "@/lib/botanics/normalize";
 import { parseNaturalSearch } from "@/lib/botanics/natural-search";
 import type { SpeciesSearchInput } from "@/lib/validation/species";
 
@@ -36,16 +36,8 @@ export async function getSpeciesById(id: string) {
   return prisma.plantSpecies.findUnique({ where: { id } });
 }
 
-/** Retrouve une fiche par son nom latin actuel ou un ancien nom (synonyme). */
-export async function findSpeciesByLatinName(latinName: string) {
-  const exact = await prisma.plantSpecies.findUnique({ where: { scientificName: latinName }, select: SPECIES_SUMMARY });
-  const name = normalizeName(latinName);
-  if (exact || !name) return exact;
-  return prisma.plantSpecies.findFirst({
-    where: { searchText: { contains: `| ${name} |` } },
-    select: SPECIES_SUMMARY,
-    orderBy: { sortName: "asc" },
-  });
+export async function getSpeciesSummaries(ids: string[]) {
+  return prisma.plantSpecies.findMany({ where: { id: { in: ids } }, select: SPECIES_SUMMARY, orderBy: { sortName: "asc" } });
 }
 
 export const PHOTO_CREDITS_PAGE_SIZE = 50;

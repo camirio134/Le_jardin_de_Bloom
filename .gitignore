@@ -35,3 +35,6 @@ next-env.d.ts
 
 # uploads (mock storage, dev only)
 /public/uploads
+
+# moteur du Scanner, copié depuis node_modules au build
+/public/scanner-ia/moteur

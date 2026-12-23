@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
-import { getAiRecipient } from "@/config/ai-disclosure";
 import { getEnv } from "@/config/env";
 import { LEGAL } from "@/config/legal";
 import { SITE_CONFIG } from "@/config/site";
@@ -13,7 +12,6 @@ export const metadata: Metadata = { title: "Politique de confidentialité" };
 /** Textes RGPD (art. 13). Les destinataires suivent la configuration réelle du site. */
 export default function PrivacyPolicyPage() {
   const env = getEnv();
-  const ai = getAiRecipient(env.AI_PROVIDER);
   const realWeather = env.WEATHER_PROVIDER === "real";
   const mail = (
     <a href={`mailto:${LEGAL.contactEmail}`} className="underline">
@@ -51,9 +49,9 @@ export default function PrivacyPolicyPage() {
             n&apos;utilisons jamais la position GPS de ton appareil.
           </li>
           <li>
-            <strong>Tes photos de plantes</strong> : identifier la plante, observer sa santé et suivre son évolution. Base
-            légale : exécution du service. La position GPS et les autres informations cachées dans le fichier sont supprimées
-            avant tout enregistrement ou analyse. Évite de photographier des personnes ou des documents.
+            <strong>Tes photos de plantes</strong> : reconnaître la plante et suivre son évolution. Base légale : exécution du
+            service. Le Scanner analyse la photo directement dans ton appareil. Elle n&apos;est envoyée au site que si tu ajoutes la
+            plante à ton jardin, sans sa position GPS ni les autres informations cachées dans le fichier. Évite de photographier des personnes ou des documents.
           </li>
           <li>
             <strong>Ta photo de profil</strong>, si tu en ajoutes une : personnaliser ton espace. Base légale : exécution du
@@ -75,12 +73,6 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong>Neon, groupe Databricks</strong> (États-Unis) : hébergement de la base de données.
           </li>
-          {ai && (
-            <li>
-              <strong>{ai.name}</strong> ({ai.country}) : analyse des photos que tu envoies dans le Scanner. Ton nom et ton
-              email ne lui sont pas transmis.
-            </li>
-          )}
           {realWeather && (
             <li>
               <strong>MET Norway</strong> (Norvège), et <strong>Open-Meteo</strong> en secours : reçoivent la position de ta ville
@@ -160,8 +152,8 @@ export default function PrivacyPolicyPage() {
 
       <LegalSection title="Intelligence artificielle">
         <p>
-          Les identifications et scores de santé sont calculés automatiquement, à titre indicatif, et portent sur la plante.
-          Aucune décision automatique n&apos;est prise à ton sujet.
+          Le Scanner propose des noms de plantes calculés automatiquement, à titre indicatif : il peut se tromper. Tes photos ne
+          servent pas à l&apos;entraîner. Aucune décision automatique n&apos;est prise à ton sujet.
         </p>
       </LegalSection>
 

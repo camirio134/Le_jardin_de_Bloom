@@ -1,0 +1,24 @@
+{
+  "version": "a710674855ed",
+  "seuil": 0.7,
+  "plantes": [
+    "aloe-vera",
+    "chlorophytum-comosum",
+    "crassula-ovata",
+    "dieffenbachia-seguine",
+    "dracaena-trifasciata",
+    "epipremnum-aureum",
+    "ficus-elastica",
+    "monstera-deliciosa",
+    "philodendron-hederaceum",
+    "tradescantia-zebrina",
+    null
+  ],
+  "photos": 1324,
+  "score": {
+    "premiereReponseJuste": 0.938,
+    "plantesConnuesNommees": 0.855,
+    "dontJustes": 0.989,
+    "autresPlantesNommeesATort": 0.079
+  }
+}

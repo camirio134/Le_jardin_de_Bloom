@@ -1,5 +1,4 @@
 export * from "./PlantCard";
-export * from "./PlantHealthCard";
 export * from "./EnvironmentCard";
 export * from "./LocationCard";
 export * from "./CareAction";
