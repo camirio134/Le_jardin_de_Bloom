@@ -49,11 +49,6 @@ export function Scanner({ existingPlants, speciesLookup, aiRecipient }: ScannerP
   const [saveTarget, setSaveTarget] = useState<string>("new");
   const [newPlantName, setNewPlantName] = useState("");
   const [saving, setSaving] = useState(false);
-  // Non coché par défaut : la photo reste privée tant que l'utilisateur
-  // n'a pas explicitement accepté qu'elle serve d'illustration publique
-  // pour cette espèce dans Explorer.
-  const [sharePhotoForSpecies, setSharePhotoForSpecies] = useState(false);
-
   function handleFileSelected(selected: File) {
     setFile(selected);
     setPreviewUrl(URL.createObjectURL(selected));
@@ -96,19 +91,10 @@ export function Scanner({ existingPlants, speciesLookup, aiRecipient }: ScannerP
     try {
       let plantId = saveTarget;
       if (saveTarget === "new") {
-        const speciesId = speciesLookup[result.identification.scientificName];
         const createResult = await createPlantAction({
           name: newPlantName || result.identification.commonName,
-          speciesId,
-          // Si l'espèce n'est pas encore dans Explorer, le serveur l'y
-          // ajoute automatiquement à partir de cette identification.
-          identification: speciesId
-            ? undefined
-            : {
-                scientificName: result.identification.scientificName,
-                commonName: result.identification.commonName,
-                ...result.identification.speciesDetails,
-              },
+          // Reliée à la fiche du catalogue si elle existe ; le Scanner n'en crée jamais.
+          speciesId: speciesLookup[result.identification.scientificName],
         });
         if (!createResult.success || !createResult.id) throw new Error(createResult.error);
         plantId = createResult.id;
@@ -121,7 +107,6 @@ export function Scanner({ existingPlants, speciesLookup, aiRecipient }: ScannerP
       form.append("observations", JSON.stringify(result.health.flags));
       form.append("hypotheses", JSON.stringify([]));
       form.append("recommendations", JSON.stringify([result.recommendation.action]));
-      form.append("sharePhotoForSpecies", String(sharePhotoForSpecies));
 
       const res = await fetch(`/api/plants/${plantId}/analysis`, { method: "POST", body: form });
       if (!res.ok) throw new Error((await res.json()).error);
@@ -249,19 +234,6 @@ export function Scanner({ existingPlants, speciesLookup, aiRecipient }: ScannerP
             {saveTarget === "new" && (
               <Input label="Nom de la plante" value={newPlantName} onChange={(e) => setNewPlantName(e.target.value)} />
             )}
-            <label className="flex items-start gap-2 text-caption text-cocoa/70">
-              <input
-                type="checkbox"
-                checked={sharePhotoForSpecies}
-                onChange={(e) => setSharePhotoForSpecies(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-leaf"
-              />
-              <span>
-                J&apos;accepte que cette photo serve d&apos;illustration publique pour cette espèce dans Explorer, visible par
-                tous les utilisateurs (uniquement si cette espèce n&apos;a pas encore de photo). Je peux changer d&apos;avis
-                à tout moment dans « Confidentialité &amp; données ».
-              </span>
-            </label>
             <div className="flex gap-3">
               <Button variant="tertiary" onClick={reset}>
                 Recommencer

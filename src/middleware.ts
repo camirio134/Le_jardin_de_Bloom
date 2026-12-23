@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 
 const PUBLIC_PATHS = ["/login", "/register"];
-/** Textes légaux : lisibles par tous, connecté ou non (RGPD, art. 12). */
-const LEGAL_PATHS = ["/confidentialite", "/mentions-legales"];
+/** Textes légaux (RGPD, art. 12) et signalement : accessibles à tous, connecté ou non. */
+const OPEN_PATHS = ["/confidentialite", "/mentions-legales", "/signaler"];
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
-  if (LEGAL_PATHS.includes(pathname)) return NextResponse.next();
+  if (OPEN_PATHS.includes(pathname)) return NextResponse.next();
 
   const isPublic = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
   const isLoggedIn = !!req.auth?.user;

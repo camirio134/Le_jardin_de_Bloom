@@ -50,6 +50,9 @@ export function Sidebar({ userName, avatarUrl }: SidebarProps) {
         {avatarUrl ? <Avatar name="" imageUrl={avatarUrl} size="sm" /> : <span aria-hidden="true">👤</span>}
         {userName}
       </Link>
+      <Link href="/signaler" className="px-4 text-small text-cocoa underline">
+        Signaler un problème
+      </Link>
     </aside>
   );
 }

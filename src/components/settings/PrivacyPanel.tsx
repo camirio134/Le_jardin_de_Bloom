@@ -11,21 +11,12 @@ import {
   deleteAllPhotosAction,
   deleteHistoryAction,
   deleteAccountAction,
-  withdrawSharedPhotosAction,
 } from "@/server/actions/privacy-actions";
 
 export function PrivacyPanel() {
   const { showToast } = useToast();
   const [pending, startTransition] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
-
-  function handleWithdrawShared() {
-    startTransition(async () => {
-      const result = await withdrawSharedPhotosAction();
-      if (!result.success) showToast(result.error ?? "Erreur", "error");
-      else showToast(result.count ? "Tes photos ne sont plus visibles dans Explorer" : "Aucune photo partagée à retirer", "info");
-    });
-  }
 
   async function handleExport() {
     const result = await exportUserDataAction();
@@ -69,16 +60,6 @@ export function PrivacyPanel() {
 
   return (
     <div className="space-y-4">
-      <Card className="space-y-3">
-        <h2 className="font-heading text-h4 text-cocoa">Photo partagée dans Explorer</h2>
-        <p className="text-small text-cocoa/70">
-          Si tu as accepté qu&apos;une photo illustre une espèce, tu peux revenir sur ce choix. La photo reste dans ton jardin.
-        </p>
-        <Button variant="secondary" onClick={handleWithdrawShared} disabled={pending}>
-          Retirer mes photos d&apos;Explorer
-        </Button>
-      </Card>
-
       <Card className="space-y-3">
         <h2 className="font-heading text-h4 text-cocoa">Tes données</h2>
         <p className="text-small text-cocoa/70">

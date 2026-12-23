@@ -60,10 +60,6 @@ export default function PrivacyPolicyPage() {
             service. Elle est facultative, visible seulement dans ton compte, et tu peux la retirer depuis ton profil.
           </li>
           <li>
-            <strong>Une photo partagée dans Explorer</strong> : seulement si tu coches la case prévue. Base légale : ton
-            consentement, que tu peux retirer à tout moment dans « Confidentialité &amp; données ».
-          </li>
-          <li>
             <strong>Des données techniques</strong> (adresse IP, journaux du serveur) : sécurité et bon fonctionnement du site.
             Base légale : notre intérêt légitime à protéger le service.
           </li>
@@ -140,6 +136,13 @@ export default function PrivacyPolicyPage() {
             CNIL
           </a>
           .
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Signaler un problème">
+        <p>
+          La page « Signaler un problème » prépare un email que tu envoies toi-même. Le site n&apos;en garde aucune copie ; ton
+          message et ton adresse servent uniquement à te répondre et à corriger le problème (intérêt légitime).
         </p>
       </LegalSection>
 

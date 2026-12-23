@@ -37,7 +37,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
     const hypotheses = JSON.parse(String(formData.get("hypotheses") ?? "[]"));
     const recommendations = JSON.parse(String(formData.get("recommendations") ?? "[]"));
-    const sharePhotoForSpecies = formData.get("sharePhotoForSpecies") === "true";
 
     const buffer = await sanitizeImage(Buffer.from(await file.arrayBuffer()), file.type);
     const storage = getStorageProvider();
@@ -61,21 +60,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const previousScore = plant.healthScore;
       await tx.plant.update({ where: { id }, data: { healthScore: score, status } });
 
-      // Une photo ne devient l'illustration publique de son espèce dans
-      // Explorer que si l'utilisateur l'a explicitement accepté (case non
-      // cochée par défaut) — jamais automatiquement, sa photo reste privée.
-      if (sharePhotoForSpecies && plant.speciesId) {
-        const species = await tx.plantSpecies.findUnique({ where: { id: plant.speciesId }, select: { imageUrl: true } });
-        // Les espèces de démo ont une illustration placeholder locale
-        // (/plants/placeholder-*.svg) posée par le seed : elle ne doit pas
-        // bloquer le remplacement par une vraie photo partagée par un utilisateur.
-        const hasRealPhoto = species?.imageUrl && !species.imageUrl.startsWith("/plants/placeholder");
-        if (species && !hasRealPhoto) {
-          const photoUrl = await storage.getSignedUrl(key);
-          await tx.plantSpecies.update({ where: { id: plant.speciesId }, data: { imageUrl: photoUrl } });
-        }
-      }
-
       await tx.userAchievement.upsert({
         where: { userId_achievementId: { userId, achievementId: "first_scan" } },
         update: {},
@@ -98,7 +82,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     });
 
     revalidatePath(`/plants/${id}`);
-    revalidatePath("/explore");
     revalidatePath("/");
     return NextResponse.json(result);
   } catch (error) {

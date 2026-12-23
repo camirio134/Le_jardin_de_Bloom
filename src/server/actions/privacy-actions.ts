@@ -5,7 +5,7 @@ import { signOut } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
 import { requireUserId } from "@/lib/auth/session";
 import { toFriendlyMessage } from "@/lib/errors";
-import { eraseAccount, erasePhotos, withdrawSharedPhotos } from "@/server/services/erasure-service";
+import { eraseAccount, erasePhotos } from "@/server/services/erasure-service";
 
 export interface ActionResult {
   success: boolean;
@@ -45,7 +45,7 @@ export async function exportUserDataAction(): Promise<{ success: true; data: str
   return { success: true, data: JSON.stringify(safeUser, null, 2) };
 }
 
-/** Supprime toutes les photos de l'utilisateur (stockage + base + Explorer). */
+/** Supprime toutes les photos de l'utilisateur (stockage + base). */
 export async function deleteAllPhotosAction(): Promise<ActionResult> {
   const userId = await requireUserId();
   try {
@@ -55,18 +55,6 @@ export async function deleteAllPhotosAction(): Promise<ActionResult> {
   }
   revalidatePath("/", "layout");
   return { success: true };
-}
-
-/** Retire le consentement au partage public : les photos restent dans le jardin de l'utilisateur. */
-export async function withdrawSharedPhotosAction(): Promise<ActionResult & { count?: number }> {
-  const userId = await requireUserId();
-  try {
-    const count = await withdrawSharedPhotos(userId);
-    revalidatePath("/explore", "layout");
-    return { success: true, count };
-  } catch (error) {
-    return { success: false, error: toFriendlyMessage(error) };
-  }
 }
 
 /** Supprime l'historique de soins, d'analyses et de conversations (conserve les plantes elles-mêmes). */

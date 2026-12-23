@@ -56,6 +56,12 @@ export default async function ProfilePage() {
             <span aria-hidden="true">→</span>
           </Card>
         </Link>
+        <Link href="/signaler">
+          <Card padded className="flex items-center justify-between !py-3">
+            <span className="text-body text-cocoa">🛟 Signaler un problème</span>
+            <span aria-hidden="true">→</span>
+          </Card>
+        </Link>
       </div>
 
       <form action={logoutAction} className="pt-2">

@@ -59,7 +59,7 @@ export default async function ExplorePage({
           description={
             hasFilters
               ? "Essaie d'autres mots-clés ou retire un filtre."
-              : "Les fiches apparaîtront ici au fur et à mesure des plantes scannées et ajoutées au jardin."
+              : "Bloom prépare de nouvelles fiches. Reviens bientôt !"
           }
           bloomEmotion="surprised"
         />

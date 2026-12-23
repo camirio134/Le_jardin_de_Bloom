@@ -12,20 +12,6 @@ export const createPlantSchema = z.object({
   notes: z.string().trim().max(2000).optional(),
   locationId: z.string().trim().min(1).optional(),
   environmentId: z.string().trim().min(1).optional(),
-  // Fourni par le Scanner quand l'espèce identifiée n'a pas de speciesId
-  // connu : permet de créer automatiquement une fiche dans Explorer.
-  identification: z
-    .object({
-      scientificName: z.string().trim().min(1),
-      commonName: z.string().trim().min(1),
-      // Détails best-effort de la base de connaissances Plant.id — peuvent
-      // être absents, jamais requis.
-      family: z.string().trim().min(1).optional(),
-      light: z.string().trim().min(1).optional(),
-      watering: z.string().trim().min(1).optional(),
-      propagation: z.string().trim().min(1).optional(),
-    })
-    .optional(),
 });
 export type CreatePlantInput = z.infer<typeof createPlantSchema>;
 

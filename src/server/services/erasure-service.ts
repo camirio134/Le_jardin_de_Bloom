@@ -12,23 +12,8 @@ async function deleteFiles(storageKeys: string[]): Promise<void> {
   await Promise.all(storageKeys.map((key) => storage.delete(key)));
 }
 
-/** URLs publiques des photos : une photo partagée illustre une espèce dans Explorer. */
-async function publicUrls(storageKeys: string[]): Promise<string[]> {
-  const storage = getStorageProvider();
-  return Promise.all(storageKeys.map((key) => storage.getSignedUrl(key)));
-}
-
-/** Retire d'Explorer les photos que l'utilisateur avait accepté de partager. */
-export async function withdrawSharedPhotos(userId: string): Promise<number> {
-  const photos = await prisma.plantPhoto.findMany({ where: { plant: { userId } }, select: { storageKey: true } });
-  const urls = await publicUrls(photos.map((p) => p.storageKey));
-  const { count } = await prisma.plantSpecies.updateMany({ where: { imageUrl: { in: urls } }, data: { imageUrl: null } });
-  return count;
-}
-
 export async function erasePhotos(userId: string): Promise<void> {
   const photos = await prisma.plantPhoto.findMany({ where: { plant: { userId } }, select: { storageKey: true } });
-  await withdrawSharedPhotos(userId);
   await deleteFiles(photos.map((p) => p.storageKey));
   await prisma.plantPhoto.deleteMany({ where: { plant: { userId } } });
 }
@@ -42,8 +27,6 @@ export async function erasePlant(userId: string, plantId: string): Promise<boole
   if (!plant) return false;
 
   const keys = plant.photos.map((p) => p.storageKey);
-  const urls = await publicUrls(keys);
-  await prisma.plantSpecies.updateMany({ where: { imageUrl: { in: urls } }, data: { imageUrl: null } });
   await deleteFiles(keys);
 
   await prisma.$transaction(async (tx) => {
