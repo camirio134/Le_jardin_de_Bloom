@@ -13,7 +13,7 @@ export const weatherDataSchema = z.object({
   city: z.string().min(1),
   temperatureC: z.number(),
   humidityPct: z.number().min(0).max(100),
-  rainProbability: z.number().min(0).max(1),
+  rainProbability: z.number().min(0).max(1).optional(),
   rainAmountMm: z.number().min(0),
   windSpeedKmh: z.number().min(0),
   condition: weatherConditionSchema,

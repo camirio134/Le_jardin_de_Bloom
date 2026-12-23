@@ -5,6 +5,8 @@ import { bodyFont, headingFont } from "./fonts";
 import { auth } from "@/lib/auth";
 import { AppShell } from "@/components/navigation/AppShell";
 import { ToastProvider } from "@/components/ui/Toast";
+import { prisma } from "@/lib/db/prisma";
+import { resolvePhotoUrl } from "@/server/queries/photos";
 import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -28,13 +30,17 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const session = await auth();
+  const avatarKey = session?.user?.id
+    ? (await prisma.user.findUnique({ where: { id: session.user.id }, select: { avatarKey: true } }))?.avatarKey
+    : null;
+  const avatarUrl = avatarKey ? await resolvePhotoUrl(avatarKey) : undefined;
 
   return (
     <html lang="fr" className={`${bodyFont.variable} ${headingFont.variable}`}>
       <body className="font-body antialiased">
         <ToastProvider>
           {session?.user ? (
-            <AppShell userName={session.user.name ?? "Toi"}>{children}</AppShell>
+            <AppShell userName={session.user.name ?? "Toi"} avatarUrl={avatarUrl}>{children}</AppShell>
           ) : (
             children
           )}

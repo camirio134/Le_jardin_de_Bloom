@@ -39,7 +39,15 @@ export default async function HomePage() {
     })),
   );
 
-  const weather = user.city ? await getWeatherProvider().getWeatherContext({ city: user.city }) : null;
+  // Une panne météo ne doit jamais empêcher d'afficher le jardin.
+  const weather = user.city
+    ? await getWeatherProvider()
+        .getWeatherContext({ city: user.city })
+        .catch((error: unknown) => {
+          console.error("Météo indisponible :", error);
+          return null;
+        })
+    : null;
 
   const bloomMessage = await bloomService.getMessage({
     plantName: plantsToWatch[0]?.name ?? "ton jardin",
@@ -85,6 +93,17 @@ export default async function HomePage() {
       )}
 
       {weather && <WeatherCard weather={weather} />}
+      {!weather && user.city && (
+        <Card>
+          <p className="text-small text-cocoa">
+            La météo de {user.city} est indisponible pour le moment. Vérifie ta ville dans{" "}
+            <Link href="/settings" className="underline">
+              les paramètres
+            </Link>{" "}
+            ou reviens un peu plus tard.
+          </p>
+        </Card>
+      )}
 
       {plantsToWatch.length > 0 && (
         <section className="space-y-2">

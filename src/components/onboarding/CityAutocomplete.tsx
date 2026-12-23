@@ -11,6 +11,12 @@ export interface CityAutocompleteProps {
 interface CommuneResult {
   nom: string;
   codesPostaux: string[];
+  codeDepartement: string;
+}
+
+/** Le département distingue les communes homonymes (météo au bon endroit). */
+function cityLabel(commune: CommuneResult): string {
+  return `${commune.nom} (${commune.codeDepartement})`;
 }
 
 /**
@@ -31,7 +37,8 @@ export function CityAutocomplete({ value, onChange }: CityAutocompleteProps) {
   }, [value]);
 
   useEffect(() => {
-    if (query.trim().length < 2) {
+    // « Lyon (69) » : ville déjà choisie dans la liste, rien à chercher.
+    if (query.trim().length < 2 || /\((\d{2,3}|2[AB])\)$/i.test(query.trim())) {
       setResults([]);
       return;
     }
@@ -39,7 +46,7 @@ export function CityAutocomplete({ value, onChange }: CityAutocompleteProps) {
     const timeout = setTimeout(async () => {
       try {
         const res = await fetch(
-          `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(query)}&boost=population&limit=8&fields=nom,codesPostaux`,
+          `https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(query)}&boost=population&limit=8&fields=nom,codesPostaux,codeDepartement`,
           { signal: controller.signal },
         );
         if (!res.ok) return;
@@ -84,7 +91,7 @@ export function CityAutocomplete({ value, onChange }: CityAutocompleteProps) {
     } else if (event.key === "Enter") {
       event.preventDefault();
       const picked = results[highlighted];
-      if (picked) selectCity(picked.nom);
+      if (picked) selectCity(cityLabel(picked));
     } else if (event.key === "Escape") {
       setOpen(false);
     }
@@ -122,7 +129,7 @@ export function CityAutocomplete({ value, onChange }: CityAutocompleteProps) {
             <li key={`${result.nom}-${index}`} role="option" aria-selected={index === highlighted}>
               <button
                 type="button"
-                onClick={() => selectCity(result.nom)}
+                onClick={() => selectCity(cityLabel(result))}
                 onMouseEnter={() => setHighlighted(index)}
                 className={cn(
                   "flex w-full items-center justify-between px-4 py-2.5 text-left text-small",

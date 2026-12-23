@@ -21,3 +21,14 @@ export async function sanitizeImage(input: Buffer, mimeType: string): Promise<Bu
     throw new AppError(String(error), "Cette photo est illisible. Essaie avec une autre image. 🐰");
   }
 }
+
+const AVATAR_SIZE_PX = 512;
+
+/** Photo de profil : carré centré, réduit et sans métadonnées. */
+export async function createAvatar(input: Buffer): Promise<Buffer> {
+  try {
+    return await sharp(input).rotate().resize(AVATAR_SIZE_PX, AVATAR_SIZE_PX, { fit: "cover" }).webp({ quality: 85 }).toBuffer();
+  } catch (error) {
+    throw new AppError(String(error), "Cette photo est illisible. Essaie avec une autre image. 🐰");
+  }
+}

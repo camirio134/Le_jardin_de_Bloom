@@ -56,6 +56,10 @@ export default function PrivacyPolicyPage() {
             avant tout enregistrement ou analyse. Évite de photographier des personnes ou des documents.
           </li>
           <li>
+            <strong>Ta photo de profil</strong>, si tu en ajoutes une : personnaliser ton espace. Base légale : exécution du
+            service. Elle est facultative, visible seulement dans ton compte, et tu peux la retirer depuis ton profil.
+          </li>
+          <li>
             <strong>Une photo partagée dans Explorer</strong> : seulement si tu coches la case prévue. Base légale : ton
             consentement, que tu peux retirer à tout moment dans « Confidentialité &amp; données ».
           </li>
@@ -83,7 +87,8 @@ export default function PrivacyPolicyPage() {
           )}
           {realWeather && (
             <li>
-              <strong>Open-Meteo</strong> : reçoit le nom de ta ville pour fournir la météo, sans aucune information sur toi.
+              <strong>MET Norway</strong> (Norvège), et <strong>Open-Meteo</strong> en secours : reçoivent la position de ta ville
+              pour fournir la météo, sans aucune information sur toi.
             </li>
           )}
           <li>

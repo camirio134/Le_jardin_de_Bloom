@@ -26,9 +26,9 @@ export interface WeatherCardProps {
 }
 
 export function WeatherCard({ weather }: WeatherCardProps) {
-  const { current, forecast } = weather;
+  const { current, forecast, timeZone, source } = weather;
   const today = new Date(current.timestamp);
-  const todayLabel = today.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const todayLabel = today.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone });
 
   return (
     <Card>
@@ -45,10 +45,15 @@ export function WeatherCard({ weather }: WeatherCardProps) {
           </div>
           <p className="text-small text-cocoa/70">{CONDITION_LABEL[current.condition] ?? current.condition}</p>
         </div>
-        <div className="space-y-1 text-right text-small text-cocoa/70">
+        <div className="shrink-0 space-y-1 whitespace-nowrap text-right text-small text-cocoa/70">
           <p>💧 Humidité {Math.round(current.humidityPct)}%</p>
           <p>💨 Vent {Math.round(current.windSpeedKmh)} km/h</p>
-          <p>🌦️ Pluie {Math.round(current.rainProbability * 100)}%</p>
+          <p>
+            🌦️ Pluie{" "}
+            {current.rainProbability === undefined
+              ? `${current.rainAmountMm.toLocaleString("fr-FR")} mm`
+              : `${Math.round(current.rainProbability * 100)}%`}
+          </p>
         </div>
       </div>
 
@@ -67,6 +72,19 @@ export function WeatherCard({ weather }: WeatherCardProps) {
           </div>
         ))}
       </div>
+      <p className="mt-3 text-right text-caption text-cocoa/70">
+        {source ? (
+          <>
+            Source :{" "}
+            <a href={source.url} className="underline" rel="noreferrer" target="_blank">
+              {source.name}
+            </a>{" "}
+            (CC BY 4.0)
+          </>
+        ) : (
+          "Météo simulée"
+        )}
+      </p>
     </Card>
   );
 }

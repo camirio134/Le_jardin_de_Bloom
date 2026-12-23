@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { Avatar } from "@/components/ui/Avatar";
 import { MAIN_NAV_ITEMS } from "@/constants/navigation";
 import { SITE_CONFIG } from "@/config/site";
 
 export interface SidebarProps {
   userName: string;
+  avatarUrl?: string;
 }
 
 /** Navigation desktop (section 53) — Logo, liens principaux, puis Profil. */
-export function Sidebar({ userName }: SidebarProps) {
+export function Sidebar({ userName, avatarUrl }: SidebarProps) {
   const pathname = usePathname();
 
   return (
@@ -45,7 +47,7 @@ export function Sidebar({ userName }: SidebarProps) {
           pathname.startsWith("/profile") ? "bg-sage text-ivory" : "text-cocoa hover:bg-cocoa/5",
         )}
       >
-        <span aria-hidden="true">👤</span>
+        {avatarUrl ? <Avatar name="" imageUrl={avatarUrl} size="sm" /> : <span aria-hidden="true">👤</span>}
         {userName}
       </Link>
     </aside>

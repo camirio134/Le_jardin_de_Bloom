@@ -9,8 +9,9 @@ Responsable et contact : `src/config/legal.ts`. Les textes publics sont dans
 |---|---|---|---|---|
 | Compte et connexion | prénom, email, empreinte du mot de passe | contrat | Vercel, Neon | vie du compte |
 | Suivi du jardin | plantes, notes, soins, rappels, badges, messages à Bloom | contrat | Vercel, Neon | vie du compte |
-| Profil | ville (facultative), lieu, nombre de plantes, animaux | contrat | Vercel, Neon, Open-Meteo si `WEATHER_PROVIDER=real` | vie du compte |
+| Profil | ville (facultative), lieu, nombre de plantes, animaux | contrat | Vercel, Neon, MET Norway ou Open-Meteo (ville seule) | vie du compte |
 | Photos et analyses | photos sans métadonnées, scores | contrat | Vercel, Neon, service d'IA selon `AI_PROVIDER` | vie du compte |
+| Photo de profil (facultative) | image réduite, sans métadonnées | contrat | Vercel, Neon | jusqu'au retrait |
 | Photo d'illustration dans Explorer | photo choisie | consentement | utilisateurs du site | jusqu'au retrait |
 | Sécurité | adresse IP, journaux | intérêt légitime | Vercel | durée fixée par l'hébergeur |
 

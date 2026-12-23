@@ -10,7 +10,7 @@ export interface WeatherData {
   city: string;
   temperatureC: number;
   humidityPct: number;
-  rainProbability: number; // 0-1
+  rainProbability?: number; // 0-1, absent si la source ne la fournit pas
   rainAmountMm: number;
   windSpeedKmh: number;
   condition: WeatherCondition;
@@ -27,4 +27,7 @@ export interface WeatherForecastDay {
 export interface WeatherContext {
   current: WeatherData;
   forecast: WeatherForecastDay[];
+  timeZone: string;
+  /** Source à créditer ; absente quand la météo est simulée. */
+  source?: { name: string; url: string };
 }

@@ -23,7 +23,7 @@ const envSchema = z.object({
   // coexister pendant la phase de comparaison (étape 9 du plan de refonte IA).
   ANTHROPIC_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
   GEMINI_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
-  WEATHER_PROVIDER: z.preprocess(emptyToUndefined, z.enum(["mock", "real"]).default("mock")),
+  WEATHER_PROVIDER: z.preprocess(emptyToUndefined, z.enum(["mock", "real"]).default("real")),
   WEATHER_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
 }).refine((data) => data.AI_PROVIDER !== "real" || Boolean(data.AI_API_KEY), {
   message: "AI_API_KEY est requis quand AI_PROVIDER=real (clé de l'API Plant.id).",

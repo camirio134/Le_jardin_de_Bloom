@@ -7,6 +7,7 @@ export const LEGAL = {
   controllerName: "Camille",
   /** Adresse à laquelle les utilisateurs exercent leurs droits. */
   contactEmail: "bardocamillerio@gmail.com",
+  siteUrl: "https://le-jardin-de-bloom.vercel.app",
   lastUpdated: "23 décembre 2026",
   /** Âge à partir duquel un mineur consent seul en France (loi Informatique et Libertés, art. 45). */
   minimumAge: 15,

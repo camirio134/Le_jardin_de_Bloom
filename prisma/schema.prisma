@@ -19,6 +19,7 @@ model User {
   email          String    @unique
   passwordHash   String
   name           String?
+  avatarKey      String? // photo de profil (clé de stockage)
   city           String?
   plantLocationType String? // "interieur" | "balcon" | "jardin" | "plusieurs"
   pets           String[]  @default([]) // "chat" | "chien" | "lapin"

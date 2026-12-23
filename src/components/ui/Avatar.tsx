@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 export interface AvatarProps {
   name: string;
   imageUrl?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 }
 
-const SIZE_PX: Record<NonNullable<AvatarProps["size"]>, number> = { sm: 32, md: 44, lg: 64 };
+const SIZE_PX: Record<NonNullable<AvatarProps["size"]>, number> = { sm: 32, md: 44, lg: 64, xl: 96 };
 
 function initials(name: string): string {
   return name
@@ -28,7 +28,8 @@ export function Avatar({ name, imageUrl, size = "md", className }: AvatarProps) 
         alt={name}
         width={px}
         height={px}
-        className={cn("rounded-pill object-cover", className)}
+        style={{ width: px, height: px }}
+        className={cn("shrink-0 rounded-pill object-cover", className)}
       />
     );
   }

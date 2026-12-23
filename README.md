@@ -91,10 +91,9 @@ brancher un vrai provider, implémenter les interfaces de
 
 ## 10. Configuration météo
 
-Par défaut, `WEATHER_PROVIDER=mock` génère une météo déterministe par ville
-et par jour. Pour un vrai provider météo, implémenter `WeatherProvider`
-(voir `src/lib/weather/types.ts`) et renseigner `WEATHER_PROVIDER=real` et
-`WEATHER_API_KEY`.
+La météo est réelle par défaut et ne demande aucune clé : MET Norway, puis
+Open-Meteo en secours (`src/lib/weather`). `WEATHER_PROVIDER=mock` génère une
+météo fictive, utile pour travailler hors ligne.
 
 ## Scripts
 

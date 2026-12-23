@@ -55,6 +55,6 @@ export class MockWeatherProvider implements WeatherProvider {
       this.getCurrentWeather({ city }),
       this.getForecast({ city }),
     ]);
-    return { current, forecast };
+    return { current, forecast, timeZone: "Europe/Paris" };
   }
 }

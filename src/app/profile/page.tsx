@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { requireUserId } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { getGardenSummary, getUserAchievements } from "@/server/queries/garden";
+import { resolvePhotoUrl } from "@/server/queries/photos";
 import { Card } from "@/components/ui/Card";
-import { Avatar } from "@/components/ui/Avatar";
+import { AvatarEditor } from "@/components/profile/AvatarEditor";
 import { Button } from "@/components/ui/Button";
 import { logoutAction } from "@/server/actions/auth-actions";
 
@@ -17,12 +18,13 @@ export default async function ProfilePage() {
     getGardenSummary(userId),
     getUserAchievements(userId),
   ]);
+  const avatarUrl = user.avatarKey ? await resolvePhotoUrl(user.avatarKey) : undefined;
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
   return (
     <div className="space-y-6">
-      <Card className="flex items-center gap-4">
-        <Avatar name={user.name ?? user.email} size="lg" />
+      <Card className="flex flex-wrap items-center gap-4">
+        <AvatarEditor name={user.name ?? user.email} imageUrl={avatarUrl} />
         <div>
           <h1 className="font-heading text-h3 text-cocoa">{user.name ?? "Toi"}</h1>
           <p className="text-small text-cocoa/60">{user.email}</p>

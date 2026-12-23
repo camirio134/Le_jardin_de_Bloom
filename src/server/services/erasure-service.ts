@@ -67,7 +67,9 @@ export async function eraseAccount(userId: string): Promise<void> {
     where: { userId },
     select: { locationId: true, environmentId: true },
   });
+  const { avatarKey } = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { avatarKey: true } });
   await erasePhotos(userId);
+  if (avatarKey) await deleteFiles([avatarKey]);
 
   const locationIds = plants.flatMap((p) => (p.locationId ? [p.locationId] : []));
   const environmentIds = plants.flatMap((p) => (p.environmentId ? [p.environmentId] : []));

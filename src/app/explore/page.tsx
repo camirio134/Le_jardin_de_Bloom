@@ -30,6 +30,7 @@ export default async function ExplorePage({
   });
 
   const page = Number(params.page) || 1;
+  const hasFilters = Boolean(params.query || params.category || params.petSafe);
   const { items: species, totalPages } = await searchSpecies(parsed.success ? parsed.data : {}, page);
 
   function buildHref(targetPage: number): string {
@@ -50,12 +51,16 @@ export default async function ExplorePage({
         </p>
       </header>
 
-      <ExploreFilters />
+      {(species.length > 0 || hasFilters) && <ExploreFilters />}
 
       {species.length === 0 ? (
         <EmptyState
-          title="Aucune plante ne correspond à ta recherche"
-          description="Essaie d'autres mots-clés ou retire un filtre."
+          title={hasFilters ? "Aucune plante ne correspond à ta recherche" : "Aucune fiche pour l'instant"}
+          description={
+            hasFilters
+              ? "Essaie d'autres mots-clés ou retire un filtre."
+              : "Les fiches apparaîtront ici au fur et à mesure des plantes scannées et ajoutées au jardin."
+          }
           bloomEmotion="surprised"
         />
       ) : (
