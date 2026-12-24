@@ -19,14 +19,19 @@ COMMON_WEIGHT, COMMON_RECALL, COMMON_PRECISION = 2.0, 0.6, 0.4
 
 rows = json.load(open("photos.json"))
 t = np.load("test.npz")
-proba, names, y, unknown, held_out = t["proba"], t["noms"], t["y"], t["inconnue"], t["garde"]
+names, y, unknown, held_out = t["noms"], t["y"], t["inconnue"], t["garde"]
 plants = len(names) - 2
 listed = {line.strip() for line in open(f"{os.path.dirname(os.path.abspath(__file__))}/courantes.txt", encoding="utf-8")}
 common = np.isin(names, sorted(listed))
-proba = proba * np.where(common, COMMON_WEIGHT, 1.0)
-proba /= proba.sum(1, keepdims=True)
-best, sure = proba.argmax(1), proba.max(1) >= THRESHOLD
-in_three = (np.argpartition(-proba, 3, 1)[:, :3] == y[:, None]).any(1)
+raw = np.load("proba.npy", mmap_mode="r")
+best, top, in_three = np.zeros(len(y), int), np.zeros(len(y)), np.zeros(len(y), bool)
+for start in range(0, len(y), 2000):  # par morceaux : le tableau entier ne tient pas en mémoire
+    part = slice(start, start + 2000)
+    proba = raw[part].astype(np.float32) * np.where(common, COMMON_WEIGHT, 1.0)
+    proba /= proba.sum(1, keepdims=True)
+    best[part], top[part] = proba.argmax(1), proba.max(1)
+    in_three[part] = (np.argpartition(-proba, 3, 1)[:, :3] == y[part, None]).any(1)
+sure = top >= THRESHOLD
 known = held_out & ~unknown & (y < plants)
 objects = held_out & (y == plants + 1)
 subject = np.array([rows[i]["sujet"] for i in t["ligne"]])
@@ -73,16 +78,25 @@ target = f"{OUT}/modele.onnx"
 torch.onnx.export(Scanner(load_net(sys.argv[1]), tail).eval(), (torch.rand(1, 3, 224, 224),), target, input_names=["photo"],
                   output_names=["probabilites"], opset_version=17, dynamo=False)
 
-# Poids rangés en 16 bits : fichier deux fois plus léger, calcul inchangé.
+# Poids allégés pour le téléchargement : 8 bits pour la couche finale (une échelle par plante), 16 bits ailleurs.
 model = onnx.load(target)
-casts = []
+nodes = []
 for init in list(model.graph.initializer):
-    if init.data_type == TensorProto.FLOAT and np.prod(init.dims) >= 1000:
-        small = numpy_helper.from_array(numpy_helper.to_array(init).astype(np.float16), init.name + "_16")
-        casts.append(helper.make_node("Cast", [small.name], [init.name], to=TensorProto.FLOAT))
-        model.graph.initializer.remove(init)
-        model.graph.initializer.append(small)
-for i, node in enumerate(casts):
+    if init.data_type != TensorProto.FLOAT or np.prod(init.dims) < 1000:
+        continue
+    value, short = numpy_helper.to_array(init), init.name + "_court"
+    model.graph.initializer.remove(init)
+    if value.shape == (len(names), 1280):
+        scale = np.abs(value).max(1) / 127
+        model.graph.initializer.extend([
+            numpy_helper.from_array(np.round(value / scale[:, None]).astype(np.int8), short),
+            numpy_helper.from_array(scale.astype(np.float32), short + "_echelle"),
+            numpy_helper.from_array(np.zeros(len(names), np.int8), short + "_zero")])
+        nodes.append(helper.make_node("DequantizeLinear", [short, short + "_echelle", short + "_zero"], [init.name], axis=0))
+    else:
+        model.graph.initializer.append(numpy_helper.from_array(value.astype(np.float16), short))
+        nodes.append(helper.make_node("Cast", [short], [init.name], to=TensorProto.FLOAT))
+for i, node in enumerate(nodes):
     model.graph.node.insert(i, node)
 onnx.checker.check_model(model)
 onnx.save(model, target)
@@ -92,7 +106,7 @@ json.dump({
     # Change à chaque entraînement : les téléphones rechargent alors le modèle.
     "version": hashlib.sha256(open(target, "rb").read()).hexdigest()[:12],
     "seuil": THRESHOLD,
-    "photos": len(rows),
+    "photos": len(rows) - int(t["ecartee"].sum()),
     "score": score,
     # Dans l'ordre des sorties du modèle ; null = plante inconnue ou objet.
     "plantes": [catalogue[n] for n in names[:plants]] + [None, None],
@@ -101,6 +115,6 @@ json.dump({
 }, open(CONFIG, "w"), indent=1)
 with gzip.open(f"{OUT}/credits.csv.gz", "wt", encoding="utf-8") as credits:
     credits.write("sujet;auteur;licence;page\n")
-    for r in sorted(rows, key=lambda r: r["sujet"]):
+    for r in sorted((r for r, out in zip(rows, t["ecartee"]) if not out), key=lambda r: r["sujet"]):
         credits.write(";".join(r[k].replace(";", ",") for k in ("sujet", "auteur", "licence", "page")) + "\n")
 print(round(os.path.getsize(target) / 1e6, 1), "Mo")

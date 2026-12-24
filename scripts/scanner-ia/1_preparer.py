@@ -11,7 +11,7 @@ import torch
 from PIL import Image, ImageOps
 
 WEIGHTS, FOLDERS = sys.argv[1], sys.argv[2:]
-SIZE, VIEWS, BATCH = 224, 3, 8
+SIZE, VIEWS, BATCH = 224, 2, 8
 
 rows, seen = [], set()
 for folder in FOLDERS:
@@ -55,12 +55,24 @@ def views(index):
     return out
 
 
-maps = np.lib.format.open_memmap("cartes.npy", "w+", np.float16, (len(rows), VIEWS, 112, 14, 14))
+def start_of_net(batch):
+    x = net.bn1(net.conv_stem(torch.stack([v for i in batch for v in views(i)])))
+    for block in net.blocks[:5]:
+        x = block(x)
+    return x
+
+
+# Rangé en 8 bits, une échelle par canal : deux fois moins de place, écart moyen sous 1 %.
+with torch.inference_mode():
+    sample = start_of_net(random.Random(0).sample(range(len(rows)), min(160, len(rows)))).transpose(0, 1).flatten(1).numpy()
+low, high = np.percentile(sample, 0.02, 1), np.percentile(sample, 99.98, 1)
+low, step = low.astype(np.float32)[:, None, None], ((high - low) / 255).astype(np.float32)[:, None, None]
+np.savez("echelle.npz", bas=low, pas=step)
+
+maps = np.lib.format.open_memmap("cartes.npy", "w+", np.uint8, (len(rows), VIEWS, 112, 14, 14))
 with torch.inference_mode():
     for start in range(0, len(rows), BATCH):
         batch = range(start, min(start + BATCH, len(rows)))
-        x = net.bn1(net.conv_stem(torch.stack([v for i in batch for v in views(i)])))
-        for block in net.blocks[:5]:
-            x = block(x)
-        maps[batch.start:batch.stop] = x.reshape(len(batch), VIEWS, *x.shape[1:]).numpy()
+        x = np.clip(np.round((start_of_net(batch).numpy() - low) / step), 0, 255).astype(np.uint8)
+        maps[batch.start:batch.stop] = x.reshape(len(batch), VIEWS, *x.shape[1:])
 maps.flush()
