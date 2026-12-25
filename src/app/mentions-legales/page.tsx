@@ -74,7 +74,7 @@ export default function LegalNoticePage() {
       </LegalSection>
       <LegalSection title="IA du Scanner">
         <p>
-          L&apos;IA a appris à partir de photos iNaturalist sous licences CC0, CC BY et CC BY-SA :{" "}
+          L&apos;IA a appris à partir de photos iNaturalist et Pl@ntNet sous licences CC0, CC BY et CC BY-SA :{" "}
           <a href="/scanner-ia/credits.csv.gz" className="underline" download>
             télécharger la liste des auteurs
           </a>
