@@ -18,6 +18,11 @@ export const KNOWN_SPECIES_IDS: string[] = config.fiables;
 
 const reliable = new Set(KNOWN_SPECIES_IDS);
 
+/** Moyenne des réponses données pour plusieurs cadrages d'une même photo. */
+export function average(answers: ArrayLike<number>[]): number[] {
+  return Array.from(answers[0]!, (_, i) => answers.reduce((sum, answer) => sum + answer[i]!, 0) / answers.length);
+}
+
 export function interpret(probabilities: ArrayLike<number>): ScanResult {
   const ranked = (config.plantes as Array<string | null>)
     .map((speciesId, index) => ({ speciesId, confidence: probabilities[index] ?? 0 }))

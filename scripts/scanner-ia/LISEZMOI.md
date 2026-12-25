@@ -23,6 +23,8 @@ colonne `contenu`.
 - `3_exporter.py` ne laisse proposer que les plantes assez fiables au test et
   écrit le score dans `src/config/scanner-ia.json`. Ce score est mesuré en
   choisissant les plantes sur une moitié du test et en notant sur l'autre.
+- Le site regarde chaque photo deux fois (en entier, puis à 70 % vers le haut) et
+  fait la moyenne. Le score de `3_exporter.py` ne compte que la photo entière.
 
 Le modèle en ligne a été entraîné en plusieurs fois, à mesure que les photos arrivaient :
 chaque entraînement est reparti du précédent. Un entraînement complet avec ces scripts

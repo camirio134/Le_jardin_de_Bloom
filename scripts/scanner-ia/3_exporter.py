@@ -15,6 +15,7 @@ from reseau import Scanner, Tail, load_net
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")
 OUT, CONFIG = f"{REPO}/public/scanner-ia", f"{REPO}/src/config/scanner-ia.json"
 THRESHOLD, MIN_RECALL, MIN_PRECISION = 0.4, 0.8, 0.7
+SITE_THRESHOLD = 0.45  # seuil du site, qui fait la moyenne de deux cadrages (src/lib/scanner/recognize.ts)
 COMMON_WEIGHT, COMMON_RECALL, COMMON_PRECISION = 2.0, 0.6, 0.4
 
 rows = json.load(open("photos.json"))
@@ -105,7 +106,7 @@ catalogue = {s["scientificName"]: s["id"] for s in json.load(gzip.open(f"{REPO}/
 json.dump({
     # Change à chaque entraînement : les téléphones rechargent alors le modèle.
     "version": hashlib.sha256(open(target, "rb").read()).hexdigest()[:12],
-    "seuil": THRESHOLD,
+    "seuil": SITE_THRESHOLD,
     "photos": len(rows) - int(t["ecartee"].sum()),
     "score": score,
     # Dans l'ordre des sorties du modèle ; null = plante inconnue ou objet.

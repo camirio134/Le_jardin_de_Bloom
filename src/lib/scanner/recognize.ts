@@ -1,6 +1,6 @@
 import type * as Ort from "onnxruntime-web";
 import config from "@/config/scanner-ia.json";
-import { interpret, type ScanResult } from "./interpret";
+import { average, interpret, type ScanResult } from "./interpret";
 
 /**
  * Reconnaissance dans le navigateur : la photo ne quitte pas l'appareil.
@@ -27,6 +27,15 @@ async function load() {
   return { ort, session };
 }
 
+/**
+ * Deux regards sur la photo : en entier, puis de plus près, un peu vers le haut où se trouve le
+ * feuillage. Leur moyenne évite que le pot ou le mur décide à la place de la plante.
+ */
+const VIEWS = [
+  { zoom: 1, top: 0.5 },
+  { zoom: 0.7, top: 0.3 },
+];
+
 /** À appeler d'avance pour raccourcir l'attente ; un échec sera retenté au scan. */
 export function prepareScanner() {
   loading ??= load().catch((error: unknown) => {
@@ -36,13 +45,13 @@ export function prepareScanner() {
   return loading;
 }
 
-/** Carré central ramené à 224 px, par moitiés successives pour garder une image nette. */
-async function centerSquare(photo: Blob): Promise<Uint8ClampedArray> {
-  const bitmap = await createImageBitmap(photo);
-  let side = Math.min(bitmap.width, bitmap.height);
+/** Carré ramené à 224 px, par moitiés successives pour garder une image nette. */
+function readSquare(bitmap: ImageBitmap, { zoom, top }: (typeof VIEWS)[number]): Uint8ClampedArray {
+  const full = Math.min(bitmap.width, bitmap.height);
+  let side = Math.floor(full * zoom);
   let source: CanvasImageSource = bitmap;
   let x = Math.floor((bitmap.width - side) / 2);
-  let y = Math.floor((bitmap.height - side) / 2);
+  let y = Math.floor((bitmap.height - full) / 2) + Math.floor((full - side) * top);
   for (;;) {
     const target = Math.max(SIZE, Math.ceil(side / 2));
     const canvas = document.createElement("canvas");
@@ -51,7 +60,6 @@ async function centerSquare(photo: Blob): Promise<Uint8ClampedArray> {
     context.imageSmoothingQuality = "high";
     context.drawImage(source, x, y, side, side, 0, 0, target, target);
     if (target === SIZE) {
-      bitmap.close();
       return context.getImageData(0, 0, SIZE, SIZE).data;
     }
     source = canvas;
@@ -60,14 +68,27 @@ async function centerSquare(photo: Blob): Promise<Uint8ClampedArray> {
   }
 }
 
-export async function recognizePlant(photo: Blob): Promise<ScanResult> {
-  const [{ ort, session }, pixels] = await Promise.all([prepareScanner(), centerSquare(photo)]);
-  // Canaux séparés, valeurs de 0 à 1.
+/** Canaux séparés, valeurs de 0 à 1. */
+function toInput(pixels: Uint8ClampedArray): Float32Array {
   const plane = SIZE * SIZE;
   const input = new Float32Array(3 * plane);
   for (let i = 0; i < plane; i++) {
     for (let channel = 0; channel < 3; channel++) input[channel * plane + i] = pixels[i * 4 + channel]! / 255;
   }
-  const output = await session.run({ photo: new ort.Tensor("float32", input, [1, 3, SIZE, SIZE]) });
-  return interpret(output.probabilites!.data as Float32Array);
+  return input;
+}
+
+export async function recognizePlant(photo: Blob): Promise<ScanResult> {
+  const [{ ort, session }, bitmap] = await Promise.all([prepareScanner(), createImageBitmap(photo)]);
+  try {
+    const answers: Float32Array[] = [];
+    for (const view of VIEWS) {
+      const input = new ort.Tensor("float32", toInput(readSquare(bitmap, view)), [1, 3, SIZE, SIZE]);
+      const output = await session.run({ photo: input });
+      answers.push(output.probabilites!.data as Float32Array);
+    }
+    return interpret(average(answers));
+  } finally {
+    bitmap.close();
+  }
 }

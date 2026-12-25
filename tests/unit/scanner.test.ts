@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import config from "@/config/scanner-ia.json";
-import { interpret, KNOWN_SPECIES_IDS } from "@/lib/scanner/interpret";
+import { average, interpret, KNOWN_SPECIES_IDS } from "@/lib/scanner/interpret";
 
 const root = path.resolve(__dirname, "../..");
 const read = (file: string) => readFileSync(path.join(root, file));
@@ -41,5 +41,11 @@ describe("Scanner", () => {
     const engine = JSON.parse(read("node_modules/onnxruntime-web/package.json").toString("utf8")).version;
     expect(read("src/lib/scanner/recognize.ts").toString("utf8")).toContain(`ENGINE_VERSION = "${engine}"`);
     expect(existsSync(path.join(root, "public/scanner-ia/credits.csv.gz"))).toBe(true);
+  });
+});
+
+describe("deux regards sur la photo", () => {
+  it("fait la moyenne des deux réponses", () => {
+    expect(average([[0.8, 0.2], [0, 1]])).toEqual([0.4, 0.6]);
   });
 });
