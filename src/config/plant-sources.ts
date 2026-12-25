@@ -48,6 +48,21 @@ export const PLANT_SOURCES: Array<{ topic: string; sources: Array<{ publisher: s
         title: "Liste des espèces exotiques envahissantes préoccupantes pour l'Union (mise à jour par le règlement 2025/1422)",
         url: "https://gd.eppo.int/reporting/article-8241",
       },
+      {
+        publisher: "Dengler et al., 2023 (Zenodo, CC BY 4.0)",
+        title: "EIVE : indices écologiques européens (lumière, humidité, pH)",
+        url: "https://doi.org/10.5281/zenodo.7534792",
+      },
+      {
+        publisher: "United States Department of Agriculture",
+        title: "USDA PLANTS : caractéristiques des plantes",
+        url: "https://plants.usda.gov/",
+      },
+      {
+        publisher: "iNaturalist",
+        title: "Maladies et parasites observés par plante hôte, espèces souvent confondues entre elles",
+        url: "https://www.inaturalist.org/",
+      },
     ],
   },
   {
@@ -137,6 +152,21 @@ export const PLANT_SOURCES: Array<{ topic: string; sources: Array<{ publisher: s
         publisher: "Commission européenne (copie legislation.gov.uk)",
         title: "Règlement (UE) 2018/62, annexe I : produits végétaux alimentaires et noms scientifiques",
         url: "https://legislation.gov.uk/eur/2018/62/adopted/data.pdf",
+      },
+      {
+        publisher: "Agroscope (Suisse)",
+        title: "TPPT : Toxic Plants – PhytoToxins Database",
+        url: "https://www.agroscope.admin.ch/en/toxic-plants-phytotoxin-tppt-database",
+      },
+      {
+        publisher: "University of Tennessee Extension",
+        title: "W1128-C : plantes et animaux de compagnie",
+        url: "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2025/10/W1128C.pdf",
+      },
+      {
+        publisher: "United States Department of Agriculture",
+        title: "USDA PLANTS : toxicité",
+        url: "https://plants.usda.gov/",
       },
     ],
   },
