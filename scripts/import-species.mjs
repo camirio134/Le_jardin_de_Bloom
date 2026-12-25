@@ -3,7 +3,8 @@
  *
  * Seul endroit qui écrit le catalogue. Relançable sans risque : une fiche déjà
  * présente (même nom latin) est mise à jour et garde son identifiant, donc les
- * plantes des utilisateurs restent reliées. Ne fait rien si le fichier n'a pas
+ * plantes des utilisateurs restent reliées. Une fiche absente du fichier est
+ * supprimée, sauf si une plante d'un utilisateur s'en sert. Ne fait rien si le fichier n'a pas
  * changé depuis le dernier import.
  */
 import { createHash } from "node:crypto";
@@ -66,13 +67,19 @@ export async function importSpecies(connectionString) {
     for (let i = 0; i < species.length; i += BATCH_SIZE) {
       await client.query(sql, [JSON.stringify(species.slice(i, i + BATCH_SIZE))]);
     }
+    const removed = await client.query(
+      `DELETE FROM "PlantSpecies" s
+       WHERE NOT (s."scientificName" = ANY($1::text[]))
+         AND NOT EXISTS (SELECT 1 FROM "Plant" p WHERE p."speciesId" = s."id")`,
+      [species.map((s) => s.scientificName)],
+    );
     await client.query(
       `INSERT INTO "CatalogueImport" ("id", "version") VALUES ('species', $1)
        ON CONFLICT ("id") DO UPDATE SET "version" = EXCLUDED."version", "importedAt" = now()`,
       [version],
     );
     await client.query("COMMIT");
-    console.log(`${species.length} fiches de plantes chargées.`);
+    console.log(`${species.length} fiches de plantes chargées, ${removed.rowCount} supprimées.`);
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

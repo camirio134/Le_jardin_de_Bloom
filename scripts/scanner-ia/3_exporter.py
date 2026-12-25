@@ -14,8 +14,7 @@ from reseau import Scanner, Tail, load_net
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")
 OUT, CONFIG = f"{REPO}/public/scanner-ia", f"{REPO}/src/config/scanner-ia.json"
-THRESHOLD, MIN_RECALL, MIN_PRECISION = 0.4, 0.8, 0.7
-SITE_THRESHOLD = 0.45  # seuil du site, qui fait la moyenne de deux cadrages (src/lib/scanner/recognize.ts)
+THRESHOLD, MIN_RECALL, MIN_PRECISION = 0.45, 0.8, 0.7
 COMMON_WEIGHT, COMMON_RECALL, COMMON_PRECISION = 2.0, 0.6, 0.4
 
 rows = json.load(open("photos.json"))
@@ -24,12 +23,15 @@ names, y, unknown, held_out = t["noms"], t["y"], t["inconnue"], t["garde"]
 plants = len(names) - 2
 listed = {line.strip() for line in open(f"{os.path.dirname(os.path.abspath(__file__))}/courantes.txt", encoding="utf-8")}
 common = np.isin(names, sorted(listed))
-raw = np.load("proba.npy", mmap_mode="r")
+# Deux cadrages par photo, comme sur le site (src/lib/scanner/recognize.ts).
+views = [np.load(f"proba{v}.npy", mmap_mode="r") for v in range(2)]
 best, top, in_three = np.zeros(len(y), int), np.zeros(len(y)), np.zeros(len(y), bool)
 for start in range(0, len(y), 2000):  # par morceaux : le tableau entier ne tient pas en mémoire
     part = slice(start, start + 2000)
-    proba = raw[part].astype(np.float32) * np.where(common, COMMON_WEIGHT, 1.0)
-    proba /= proba.sum(1, keepdims=True)
+    proba = 0
+    for view in views:
+        weighted = view[part].astype(np.float32) * np.where(common, COMMON_WEIGHT, 1.0)
+        proba = proba + weighted / weighted.sum(1, keepdims=True) / len(views)
     best[part], top[part] = proba.argmax(1), proba.max(1)
     in_three[part] = (np.argpartition(-proba, 3, 1)[:, :3] == y[part, None]).any(1)
 sure = top >= THRESHOLD
@@ -106,7 +108,7 @@ catalogue = {s["scientificName"]: s["id"] for s in json.load(gzip.open(f"{REPO}/
 json.dump({
     # Change à chaque entraînement : les téléphones rechargent alors le modèle.
     "version": hashlib.sha256(open(target, "rb").read()).hexdigest()[:12],
-    "seuil": SITE_THRESHOLD,
+    "seuil": THRESHOLD,
     "photos": len(rows) - int(t["ecartee"].sum()),
     "score": score,
     # Dans l'ordre des sorties du modèle ; null = plante inconnue ou objet.

@@ -90,13 +90,14 @@ for epoch in range(EPOCHS):
 
 model.eval()
 test = np.where(held_out | unknown)[0]
-proba = np.lib.format.open_memmap("proba.npy", "w+", np.float16, (len(test), len(labels)))
-with torch.inference_mode():
-    for start in range(0, len(test), 128):
-        x = torch.from_numpy(np.array(maps[test[start : start + 128], 0])).float() * step + low
-        f = (model.features(x) + model.features(x.flip(3))) / 2
-        proba[start : start + 128] = model.fc(f).softmax(1).numpy()
-proba.flush()
+for view in range(2):  # la photo entière, puis un cadrage plus serré
+    proba = np.lib.format.open_memmap(f"proba{view}.npy", "w+", np.float16, (len(test), len(labels)))
+    with torch.inference_mode():
+        for start in range(0, len(test), 128):
+            x = torch.from_numpy(np.array(maps[test[start : start + 128], view])).float() * step + low
+            f = (model.features(x) + model.features(x.flip(3))) / 2
+            proba[start : start + 128] = model.fc(f).softmax(1).numpy()
+    proba.flush()
 torch.save({"poids": model.state_dict(), "noms": labels}, "modele.pt")
 np.savez("test.npz", noms=np.array(labels), y=y[test], inconnue=unknown[test], garde=held_out[test], ligne=test,
          ecartee=np.zeros(len(rows), bool))

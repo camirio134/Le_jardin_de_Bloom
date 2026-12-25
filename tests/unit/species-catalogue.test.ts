@@ -25,9 +25,9 @@ const file = path.resolve(__dirname, "../../prisma/data/species.json.gz");
 const species: Row[] = JSON.parse(gunzipSync(readFileSync(file)).toString("utf8"));
 
 describe("Catalogue de plantes livré", () => {
-  it("contient 9 000 fiches uniques, classées de A à Z", () => {
-    expect(species).toHaveLength(9000);
-    expect(new Set(species.map((s) => s.id)).size).toBe(9000);
+  it("contient 7 891 fiches uniques, classées de A à Z", () => {
+    expect(species).toHaveLength(7891);
+    expect(new Set(species.map((s) => s.id)).size).toBe(7891);
     expect(species.every((s) => /^[a-z]/.test(s.sortName) && s.sortName === normalizeName(s.commonName))).toBe(true);
     expect(species.every((s, i) => i === 0 || species[i - 1]!.sortName <= s.sortName)).toBe(true);
   });

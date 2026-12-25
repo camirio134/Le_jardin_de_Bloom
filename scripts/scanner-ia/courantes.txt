@@ -4,21 +4,17 @@
 # sauvages (ciguë, colchique, muguet) peuvent être mortels.
 Aechmea fasciata
 Aglaonema commutatum
-Alocasia zebrina
 Aloe vera
 Anthurium andraeanum
-Anthurium scherzerianum
 Artemisia dracunculus
 Aspidistra elatior
 Asplenium nidus
 Beaucarnea recurvata
 Begonia maculata
-Begonia rex
 Beta vulgaris
 Brassica oleracea
 Caladium bicolor
 Capsicum annuum
-Ceropegia woodii
 Chamaedorea elegans
 Chlorophytum comosum
 Clivia miniata
@@ -53,15 +49,12 @@ Fittonia albivenis
 Fragaria × ananassa
 Goeppertia insignis
 Goeppertia makoyana
-Goeppertia orbifolia
-Goeppertia roseopicta
 Goeppertia zebrina
 Guzmania lingulata
 Haworthiopsis attenuata
 Haworthiopsis fasciata
 Hedera helix
 Heptapleurum arboricola
-Hippeastrum reginae
 Howea forsteriana
 Hoya carnosa
 Hypoestes phyllostachya
@@ -71,7 +64,6 @@ Lactuca sativa
 Laurus nobilis
 Lavandula angustifolia
 Lavandula stoechas
-Lavandula × intermedia
 Maranta leuconeura
 Melissa officinalis
 Mentha spicata
@@ -86,9 +78,8 @@ Origanum vulgare
 Oxalis triangularis
 Pachira aquatica
 Pelargonium graveolens
-Peperomia caperata
 Peperomia obtusifolia
-Phalaenopsis amabilis
+Persea americana
 Phaseolus vulgaris
 Philodendron bipinnatifidum
 Philodendron erubescens
@@ -96,7 +87,6 @@ Philodendron hederaceum
 Pilea peperomioides
 Platycerium bifurcatum
 Raphanus raphanistrum
-Rhaphidophora tetrasperma
 Salvia officinalis
 Salvia rosmarinus
 Schlumbergera truncata

@@ -15,7 +15,7 @@ export interface SpeciesPickerProps<T extends PickedSpecies> {
   onChange: (species: T | null) => void;
 }
 
-/** Recherche d'une fiche par nom : 9 000 plantes ne tiennent pas dans une liste déroulante. */
+/** Recherche d'une fiche par nom : près de 8 000 plantes ne tiennent pas dans une liste déroulante. */
 export function SpeciesPicker<T extends PickedSpecies>({ label, value, onChange }: SpeciesPickerProps<T>) {
   const inputId = useId();
   const [query, setQuery] = useState("");
